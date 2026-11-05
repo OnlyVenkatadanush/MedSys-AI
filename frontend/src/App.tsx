@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import { AuthenticateWithRedirectCallback } from "@clerk/clerk-react";
 import { AuthTokenBridge } from "@/components/auth/AuthTokenBridge";
 import { ProtectedLayout } from "@/components/auth/ProtectedLayout";
 import Landing from "@/pages/Landing";
@@ -34,16 +35,22 @@ export default function App() {
     <>
       <AuthTokenBridge />
       <Routes>
-        {/* Public Landing, Role Selection & Password Activation */}
+        {/* Public Landing, Role Selection, SSO & Password Activation */}
         <Route path="/" element={<Landing />} />
         <Route path="/select-role" element={<SelectRolePage />} />
         <Route path="/doctor/register" element={<DoctorRegistrationPage />} />
         <Route path="/activate-account" element={<PatientActivationPage />} />
+        <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
 
+        {/* Clerk Sign-In & Sign-Up Routes with Wildcards for OAuth Callbacks */}
         <Route path="/sign-in" element={<RoleLoginPage />} />
+        <Route path="/sign-in/*" element={<RoleLoginPage />} />
         <Route path="/sign-in/:role" element={<RoleLoginPage />} />
+        <Route path="/sign-in/:role/*" element={<RoleLoginPage />} />
         <Route path="/sign-up" element={<RoleLoginPage />} />
+        <Route path="/sign-up/*" element={<RoleLoginPage />} />
         <Route path="/sign-up/:role" element={<RoleLoginPage />} />
+        <Route path="/sign-up/:role/*" element={<RoleLoginPage />} />
 
         {/* Protected App Shell */}
         <Route element={<ProtectedLayout />}>

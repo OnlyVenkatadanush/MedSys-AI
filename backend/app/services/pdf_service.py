@@ -184,17 +184,20 @@ def generate_consultation_pdf(
     story.append(Spacer(1, 10))
 
     # 2. Doctor & Patient Info Box (Two Columns)
-    doc_name = doctor_info.get("name") or "Dr. Attending Physician"
-    if not doc_name.startswith("Dr."):
-        doc_name = f"Dr. {doc_name}"
-    doc_spec = doctor_info.get("specialization") or "General Practice & Internal Medicine"
-    doc_hosp = doctor_info.get("hospital_name") or "MedSys Academic Medical Center"
-    doc_lic = doctor_info.get("license_number") or "MED-SYS-77402"
+    raw_doc_name = doctor_info.get("fullName") or doctor_info.get("name") or doctor_info.get("full_name") or "Attending Physician"
+    if not str(raw_doc_name).strip().lower().startswith("dr.") and not str(raw_doc_name).strip().lower().startswith("dr "):
+        doc_name = f"Dr. {str(raw_doc_name).strip()}"
+    else:
+        doc_name = str(raw_doc_name).strip()
 
-    pat_name = patient_info.get("name") or patient_info.get("fullName") or consultation.get("patient_id") or "Patient Record"
+    doc_spec = doctor_info.get("specialty") or doctor_info.get("specialization") or "General Practice & Internal Medicine"
+    doc_hosp = doctor_info.get("hospital") or doctor_info.get("hospital_name") or "MedSys Academic Medical Center"
+    doc_lic = doctor_info.get("licenseNumber") or doctor_info.get("license_number") or "MED-SYS-77402"
+
+    pat_name = patient_info.get("fullName") or patient_info.get("name") or consultation.get("patient_name") or consultation.get("patient_id") or "Patient Record"
     pat_age = patient_info.get("age", 35)
     pat_gender = patient_info.get("gender", "Unspecified")
-    pat_blood = patient_info.get("blood_group") or patient_info.get("bloodGroup") or "O+"
+    pat_blood = patient_info.get("bloodGroup") or patient_info.get("blood_group") or "O+"
     pat_id = patient_info.get("id") or consultation.get("patient_id") or "N/A"
 
     doc_col = [

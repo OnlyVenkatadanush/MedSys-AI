@@ -6,7 +6,7 @@ import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from app.config import settings
-from app.db import get_patient_db
+from app.db import get_doctor_db, get_patient_db
 from app.models import (
     ChatMessage,
     ChatMessageIn,
@@ -26,7 +26,7 @@ from app.services import (
     symptom_tracker,
     triage,
     weather,
-    web_search,
+    web_search
 )
 from app.services.clerk_auth import require_clerk_auth
 from app.services.domain_adapter import (
@@ -35,7 +35,7 @@ from app.services.domain_adapter import (
     get_adapter_display_name,
     resolve_adapter,
 )
-from app.services.mock_data import CHAT_SOURCES
+from app.services.mock_data import CHAT_SOURCES, DEFAULT_DOCTOR_PROFILE
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -328,11 +328,75 @@ async def post_session_message(
 
     context_parts: list[str] = []
 
-    # Inject Patient EHR Records if session is patient-scoped or if user is patient
+    # Check if user is a doctor
+    ddb = get_doctor_db()
+    doc_profile = ddb.doctor_profiles.find_one({"clerkUserId": {"$in": [user_id, f"demo_{user_id}"]}}, {"_id": 0})
+    doc_record = ddb.doctors.find_one({"$or": [{"id": user_id}, {"clerk_id": user_id}, {"clerk_id": f"demo_{user_id}"}]}, {"_id": 0})
+    is_doctor_user = bool(doc_profile or doc_record or (isinstance(user_id, str) and (user_id.startswith("doc_") or "doctor" in user_id.lower())))
+
+    # Inject Patient EHR Records if session is patient-scoped, or Doctor profile if doctor in general mode, or Patient profile
     session_patient_id = session.get("patient_id")
     if session_patient_id and session_patient_id != "general":
         ehr_blocks = _aggregate_patient_ehr_context(db, session_patient_id)
         context_parts.extend(ehr_blocks)
+    elif is_doctor_user:
+        # Attending doctor's own professional credentials, bio, and clinical practice profile
+        merged_doc = {**DEFAULT_DOCTOR_PROFILE, **(doc_record or {}), **(doc_profile or {})}
+        raw_doc_name = (
+            (doc_profile and doc_profile.get("fullName"))
+            or (doc_record and doc_record.get("name"))
+            or merged_doc.get("fullName")
+            or merged_doc.get("name")
+            or "Dr. Attending Physician"
+        )
+        if not str(raw_doc_name).strip().lower().startswith("dr.") and not str(raw_doc_name).strip().lower().startswith("dr "):
+            doc_name = f"Dr. {str(raw_doc_name).strip()}"
+        else:
+            doc_name = str(raw_doc_name).strip()
+
+        doc_title = (doc_profile and doc_profile.get("title")) or merged_doc.get("title") or "Physician Specialist"
+        doc_spec = (
+            (doc_profile and doc_profile.get("specialty"))
+            or (doc_record and doc_record.get("specialization"))
+            or merged_doc.get("specialty")
+            or "General Medicine & Clinical Practice"
+        )
+        doc_hosp = (
+            (doc_profile and doc_profile.get("hospital"))
+            or (doc_record and doc_record.get("hospital_name"))
+            or merged_doc.get("hospital")
+            or "MedSys Healthcare System"
+        )
+        doc_lic = (
+            (doc_profile and doc_profile.get("licenseNumber"))
+            or (doc_record and doc_record.get("license_number"))
+            or merged_doc.get("licenseNumber")
+            or "MED-SYS-77402"
+        )
+        doc_exp = (
+            (doc_profile and doc_profile.get("experienceYears"))
+            or (doc_record and doc_record.get("experience_years"))
+            or merged_doc.get("experienceYears")
+            or "N/A"
+        )
+        doc_bio = (doc_profile and doc_profile.get("bio")) or merged_doc.get("bio") or "Board-certified clinical practitioner."
+
+        doc_specializations = (doc_profile and doc_profile.get("specializations")) or merged_doc.get("specializations") or []
+        doc_specs_str = ", ".join(doc_specializations) if isinstance(doc_specializations, list) else str(doc_specializations)
+
+        doc_certs = (doc_profile and doc_profile.get("boardCertifications")) or merged_doc.get("boardCertifications") or []
+        doc_certs_str = ", ".join(doc_certs) if isinstance(doc_certs, list) else str(doc_certs)
+
+        context_parts.append(
+            f"[ATTENDING DOCTOR CLINICAL PROFILE & IDENTITY]\n"
+            f"Logged-in Physician: {doc_name} ({doc_title})\n"
+            f"Clinical Specialty: {doc_spec} | Affiliated Medical Center: {doc_hosp}\n"
+            f"Medical License: {doc_lic} | Clinical Experience: {doc_exp} years\n"
+            f"Sub-Specialties / Focus Areas: {doc_specs_str or 'Clinical Medicine'}\n"
+            f"Board Certifications: {doc_certs_str or 'State Medical Board'}\n"
+            f"Clinical Practice Bio: {doc_bio}\n"
+            f"Session Mode: General Unscoped Clinical Decision Support (Peer-to-Physician Consultation)"
+        )
     else:
         # Patient's own biometric and clinical profile context
         user_profile = db.profiles.find_one({"clerkUserId": user_id}, {"_id": 0})
@@ -417,12 +481,21 @@ async def post_session_message(
     else:
         # Local / Cloud LLM with domain specialty preamble & 512-token budget guidance
         specialty_preamble = build_specialty_prompt_preamble(adapter_key)
-        base_instructions = (
-            "You are MedSys AI Clinical Platform, an advanced diagnostic copilot.\n"
-            "Provide a clear, highly structured, evidence-grounded response in Markdown.\n"
-            "Structure with Key Findings, Differentials/Interpretation, and Next Steps.\n"
-            "Keep the response dense, high-yield, and strictly within 512 tokens."
-        )
+        if is_doctor_user and (not session_patient_id or session_patient_id == "general"):
+            base_instructions = (
+                "You are MedSys AI Clinical Platform, an advanced diagnostic copilot assisting a licensed physician.\n"
+                "The user is an attending doctor in general consultation or research mode.\n"
+                "Provide high-level, peer-physician clinical decision support, differential reasoning, evidence-grounded insights, and pharmacological recommendations.\n"
+                "Structure with Key Clinical Insights, Differential Diagnoses/Etiologies, and Evidence-Based Recommendations in Markdown.\n"
+                "Keep the response dense, high-yield, and strictly within 512 tokens."
+            )
+        else:
+            base_instructions = (
+                "You are MedSys AI Clinical Platform, an advanced diagnostic copilot.\n"
+                "Provide a clear, highly structured, evidence-grounded response in Markdown.\n"
+                "Structure with Key Findings, Differentials/Interpretation, and Next Steps.\n"
+                "Keep the response dense, high-yield, and strictly within 512 tokens."
+            )
         system_instructions = specialty_preamble + base_instructions
 
         reply_text, entities = await asyncio.gather(

@@ -7,20 +7,16 @@ import { setActiveRoleOverride, setDemoAuthenticated } from "@/services/client";
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 export function RoleLoginPage() {
-  const { role } = useParams<{ role?: string }>();
+  const { role } = useParams<{ role?: string; "*": string }>();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const selectedRole: "doctor" | "patient" = role === "patient" ? "patient" : "doctor";
+  const urlRole = role || (location.pathname.includes("/patient") ? "patient" : (location.pathname.includes("/doctor") ? "doctor" : null));
+  const storedRole = localStorage.getItem("medsys_role");
+  const selectedRole: "doctor" | "patient" =
+    urlRole === "patient" ? "patient" : (urlRole === "doctor" ? "doctor" : (storedRole === "patient" ? "patient" : "doctor"));
   const isDoctor = selectedRole === "doctor";
   const redirectUrl = isDoctor ? "/doctor/dashboard" : "/home";
-  // Mounted at both /sign-in/:role and /sign-up/:role (App.tsx) — which one
-  // renders must follow the ACTUAL url, not a local flag. Clerk's own
-  // <SignIn>/<SignUp> widgets cross-link to each other (signUpUrl/signInUrl
-  // below) and navigate the browser there directly; if this page kept
-  // rendering <SignIn path="/sign-in/..."> while the url had already moved
-  // to /sign-up/..., Clerk's routing="path" mode sees its declared `path`
-  // disagree with the real address and renders nothing.
   const isSignUp = location.pathname.startsWith("/sign-up");
 
   const [authMode, setAuthMode] = useState<"clerk" | "credentials">("clerk");
@@ -123,17 +119,17 @@ export function RoleLoginPage() {
             {isSignUp ? (
               <SignUp
                 routing="path"
-                path={`/sign-up/${selectedRole}`}
-                signInUrl={`/sign-in/${selectedRole}`}
-                forceRedirectUrl={redirectUrl}
+                path={urlRole ? `/sign-up/${urlRole}` : "/sign-up"}
+                signInUrl={urlRole ? `/sign-in/${urlRole}` : "/sign-in"}
+                fallbackRedirectUrl={redirectUrl}
                 unsafeMetadata={{ role: selectedRole }}
               />
             ) : (
               <SignIn
                 routing="path"
-                path={`/sign-in/${selectedRole}`}
-                signUpUrl={`/sign-up/${selectedRole}`}
-                forceRedirectUrl={redirectUrl}
+                path={urlRole ? `/sign-in/${urlRole}` : "/sign-in"}
+                signUpUrl={urlRole ? `/sign-up/${urlRole}` : "/sign-up"}
+                fallbackRedirectUrl={redirectUrl}
               />
             )}
           </div>

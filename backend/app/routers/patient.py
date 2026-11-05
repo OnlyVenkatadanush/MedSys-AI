@@ -395,12 +395,30 @@ async def download_patient_consultation_pdf(
     if not consultation:
         raise HTTPException(status_code=404, detail="Consultation session not found for this patient")
 
-    doctor_info = ddb.doctors.find_one({"id": consultation.get("doctor_id")}, {"_id": 0}) or {
-        "name": consultation.get("doctor_name") or "Dr. Attending Physician",
-        "specialization": "General Practice & Internal Medicine",
-        "hospital_name": "MedSys Healthcare Clinic",
-        "license_number": "MED-SYS-77402",
-    }
+    doc_id = consultation.get("doctor_id")
+    doc_prof = ddb.doctor_profiles.find_one({"clerkUserId": doc_id}, {"_id": 0}) if doc_id else {}
+    doc_rec = ddb.doctors.find_one({"$or": [{"id": doc_id}, {"clerk_id": doc_id}]}, {"_id": 0}) if doc_id else {}
+
+    doctor_info = {**(doc_rec or {}), **(doc_prof or {})}
+    raw_doc_name = (
+        doctor_info.get("fullName")
+        or doctor_info.get("name")
+        or doctor_info.get("full_name")
+        or consultation.get("doctor_name")
+        or "Attending Physician"
+    )
+    if not str(raw_doc_name).strip().lower().startswith("dr.") and not str(raw_doc_name).strip().lower().startswith("dr "):
+        doc_name = f"Dr. {str(raw_doc_name).strip()}"
+    else:
+        doc_name = str(raw_doc_name).strip()
+    doctor_info["name"] = doc_name
+    doctor_info["fullName"] = doc_name
+    if not doctor_info.get("specialty") and not doctor_info.get("specialization"):
+        doctor_info["specialization"] = "General Practice & Internal Medicine"
+    if not doctor_info.get("hospital") and not doctor_info.get("hospital_name"):
+        doctor_info["hospital_name"] = "MedSys Healthcare Medical Center"
+    if not doctor_info.get("licenseNumber") and not doctor_info.get("license_number"):
+        doctor_info["license_number"] = "MED-SYS-77402"
 
     patient_info = pdb.patients.find_one({"id": user.user_id}, {"_id": 0}) or {}
     prof = pdb.profiles.find_one({"clerkUserId": user.user_id}, {"_id": 0}) or {}

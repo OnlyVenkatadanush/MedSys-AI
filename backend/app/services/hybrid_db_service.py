@@ -16,7 +16,7 @@ from typing import Dict, Any, List, Optional
 
 from app.db import get_patient_db
 from app.services import model_router, rag, supermemory_client
-from app.services.ocr import extract_text_from_file
+from app.services.ocr import extract_text_from_file, extract_text, images_from_upload
 
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -34,7 +34,7 @@ async def ingest_unified_medical_document(
 ) -> Dict[str, Any]:
     """Unified Medical Document Ingestion:
     1. Saves physical binary to uploads/ with static URL.
-    2. Runs OCR text extraction.
+    2. Runs OCR text extraction (PyMuPDF native layer or vision model OCR).
     3. Runs model_router report summary generation and document classification.
     4. Extracts structured lab metrics (via model_router.extract_lab_metrics) and stores in db.lab_reports & db.lab_metrics.
     5. Ingests into Pinecone Vector RAG and db.sources for Chat citation.
@@ -52,10 +52,17 @@ async def ingest_unified_medical_document(
 
     file_url = f"/uploads/{stored_filename}"
 
-    # Extract text via OCR
+    # Extract text via digital text layer or vision OCR pipeline
     extracted_text = ""
     try:
         extracted_text = extract_text_from_file(file_bytes, orig_name)
+        # If file is an image or scanned PDF without text layer, run multimodal vision OCR
+        if not extracted_text or extracted_text.startswith("PDF Document (") or extracted_text.startswith("Image Document ("):
+            images_b64 = images_from_upload(orig_name, file_bytes)
+            if images_b64:
+                vision_ocr_text = await extract_text(images_b64)
+                if vision_ocr_text and vision_ocr_text.strip():
+                    extracted_text = vision_ocr_text.strip()
     except Exception as e:
         extracted_text = f"File uploaded ({orig_name}). Manual review pending. [OCR Error: {e}]"
 

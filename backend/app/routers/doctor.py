@@ -842,10 +842,18 @@ async def create_consultation_session(
     vitals_json = json.dumps(payload.vitals.model_dump()) if payload.vitals else "{}"
     symptoms_str = ", ".join(payload.symptoms)
 
+    ddb = get_doctor_db()
+    doc_prof = ddb.doctor_profiles.find_one({"clerkUserId": {"$in": [user.user_id, user.clerk_id]}}, {"_id": 0}) or {}
+    doc_row = ddb.doctors.find_one({"$or": [{"id": user.user_id}, {"clerk_id": user.clerk_id}]}, {"_id": 0}) or {}
+    doctor_name = (doc_prof.get("fullName") or doc_row.get("name") or user.full_name or "Dr. Attending Physician")
+    if not str(doctor_name).strip().lower().startswith("dr.") and not str(doctor_name).strip().lower().startswith("dr "):
+        doctor_name = f"Dr. {str(doctor_name).strip()}"
+
     db.consultations.insert_one({
         "id": session_id,
         "patient_id": payload.patient_id,
         "doctor_id": user.user_id,
+        "doctor_name": doctor_name,
         "symptoms": symptoms_str,
         "vitals_json": vitals_json,
         "doctor_notes": payload.doctor_notes or "",
@@ -857,7 +865,7 @@ async def create_consultation_session(
         id=session_id,
         patient_id=payload.patient_id,
         doctor_id=user.user_id,
-        doctor_name=user.full_name,
+        doctor_name=doctor_name,
         patient_name=patient_name,
         created_at=now,
         updated_at=now,
@@ -942,6 +950,7 @@ async def finalize_consultation_session(
 ):
     """Doctor signs off on diagnosis and saves prescriptions directly into MongoDB collections."""
     db = get_patient_db()
+    ddb = get_doctor_db()
 
     c_dict = db.consultations.find_one({"id": session_id}, {"_id": 0})
     if not c_dict:
@@ -956,9 +965,24 @@ async def finalize_consultation_session(
     now = datetime.now(timezone.utc).isoformat()
     diet_str = ", ".join(payload.diet_recommendations)
 
+    doc_prof = ddb.doctor_profiles.find_one({"clerkUserId": {"$in": [user.user_id, getattr(user, "clerk_id", user.user_id)]}}, {"_id": 0}) or {}
+    doc_row = ddb.doctors.find_one({"$or": [{"id": user.user_id}, {"clerk_id": getattr(user, "clerk_id", user.user_id)}]}, {"_id": 0}) or {}
+    raw_doc_name = (
+        doc_prof.get("fullName")
+        or doc_row.get("name")
+        or c_dict.get("doctor_name")
+        or user.full_name
+        or "Attending Physician"
+    )
+    if not str(raw_doc_name).strip().lower().startswith("dr.") and not str(raw_doc_name).strip().lower().startswith("dr "):
+        doctor_name = f"Dr. {str(raw_doc_name).strip()}"
+    else:
+        doctor_name = str(raw_doc_name).strip()
+
     db.consultations.update_one(
         {"id": session_id},
         {"$set": {
+            "doctor_name": doctor_name,
             "final_diagnosis": payload.doctor_diagnosis,
             "doctor_notes": payload.doctor_notes,
             "diet_advice": diet_str,
@@ -996,7 +1020,7 @@ async def finalize_consultation_session(
                 "diet_plan": {
                     "title": f"Post-Consultation Diet ({payload.doctor_diagnosis or 'Clinical Advice'})",
                     "recommendations": payload.diet_recommendations,
-                    "prescribed_by": user.full_name,
+                    "prescribed_by": doctor_name,
                     "updated_at": now,
                 },
                 "updated_at": now,
@@ -1011,7 +1035,7 @@ async def finalize_consultation_session(
             "patient_id": c_dict["patient_id"],
             "doctor_id": user.user_id,
             "patient_name": patient_name,
-            "doctor_name": user.full_name,
+            "doctor_name": doctor_name,
             "appointment_date": payload.follow_up_date,
             "reason": f"Follow-up: {payload.doctor_diagnosis or 'Consultation review'}",
             "status": "confirmed",
@@ -1023,7 +1047,7 @@ async def finalize_consultation_session(
         id=session_id,
         patient_id=c_dict["patient_id"],
         doctor_id=user.user_id,
-        doctor_name=user.full_name,
+        doctor_name=doctor_name,
         patient_name=patient_name,
         created_at=c_dict["created_at"],
         updated_at=now,
@@ -1065,13 +1089,31 @@ async def download_consultation_pdf(
     if not verify_patient_access(consultation["patient_id"], user):
         raise HTTPException(status_code=403, detail="Unauthorized access to patient consultation")
 
-    # Fetch doctor info
-    doctor_info = ddb.doctors.find_one({"id": user.user_id}, {"_id": 0}) or {
-        "name": user.full_name or "Dr. Attending Physician",
-        "specialization": "General Practice & Internal Medicine",
-        "hospital_name": "MedSys Healthcare Medical Center",
-        "license_number": "MED-SYS-77402",
-    }
+    # Fetch doctor info from doctor_profiles and doctors collections
+    doc_prof = ddb.doctor_profiles.find_one(
+        {"clerkUserId": {"$in": [user.user_id, getattr(user, "clerk_id", user.user_id)]}},
+        {"_id": 0}
+    ) or {}
+    doc_rec = ddb.doctors.find_one(
+        {"$or": [{"id": user.user_id}, {"clerk_id": getattr(user, "clerk_id", user.user_id)}]},
+        {"_id": 0}
+    ) or {}
+
+    doctor_info = {**doc_rec, **doc_prof}
+    raw_doc_name = (
+        doctor_info.get("fullName")
+        or doctor_info.get("name")
+        or doctor_info.get("full_name")
+        or consultation.get("doctor_name")
+        or user.full_name
+        or "Attending Physician"
+    )
+    if not str(raw_doc_name).strip().lower().startswith("dr.") and not str(raw_doc_name).strip().lower().startswith("dr "):
+        doc_name = f"Dr. {str(raw_doc_name).strip()}"
+    else:
+        doc_name = str(raw_doc_name).strip()
+    doctor_info["name"] = doc_name
+    doctor_info["fullName"] = doc_name
 
     # Fetch patient info
     patient_info = pdb.patients.find_one({"id": consultation["patient_id"]}, {"_id": 0}) or {}
