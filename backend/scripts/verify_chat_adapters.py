@@ -50,10 +50,14 @@ def test_implicit_intent_classification():
     test_cases = [
         ("Doctor recommended a CT scan and MRI for my shoulder pain", "radiology"),
         ("I have a red itchy skin lesion with eczema on my hand", "dermatology"),
+        ("i have a red patch on my hand", "dermatology"),
         ("The pathology report from the biopsy tissue showed atypia", "pathology"),
         ("Experiencing sudden blurred vision and eye pain", "ophthalmology"),
+        ("my eyes are burning idk why and they are glassy too", "ophthalmology"),
         ("Chest x-ray indicates possible pneumothorax and effusion", "chest_xray"),
+        ("having severe cough and shortness of breath", "chest_xray"),
         ("ECG shows sinus tachycardia and arrhythmia", "cardiology"),
+        ("my heart is racing and I feel sudden chest pressure", "cardiology"),
         ("Need a differential diagnosis for intermittent fever", "clinical_reasoning"),
         ("Hello what time should I take my vitamins?", "general"),
     ]
@@ -72,7 +76,7 @@ def test_ehr_context_aggregation():
     assert len(ehr_blocks) > 0, "Expected EHR context blocks for pat_01"
 
     joined = "\n\n".join(ehr_blocks)
-    assert "[PATIENT BASIC DETAILS]" in joined
+    assert "[PATIENT DEMOGRAPHICS & BIOMETRICS]" in joined
     assert "[CURRENT ACTIVE MEDICATIONS]" in joined
     print(f"PASS: Aggregated {len(ehr_blocks)} EHR context blocks successfully for pat_01.")
 

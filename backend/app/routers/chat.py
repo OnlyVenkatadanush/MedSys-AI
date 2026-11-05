@@ -253,7 +253,7 @@ async def post_session_message(
     is_first_message = db.chat_messages.count_documents({"sessionId": session_id}) == 0
 
     # 1. Resolve domain adapter (@tag explicit or implicit classification)
-    adapter_key, clean_content, is_explicit_adapter = resolve_adapter(
+    adapter_key, clean_content, is_explicit_adapter = await resolve_adapter(
         body.content, explicit_specialty=body.adapter or body.specialty
     )
     adapter_label = get_adapter_display_name(adapter_key)
@@ -473,35 +473,42 @@ async def post_session_message(
     context_block = "\n\n".join(context_parts) if context_parts else ""
     user_prompt = f"{context_block}\n\nClinical Query / Statement: {clean_content}" if context_block else clean_content
 
-    # 5. Remote MedGemma Adapter Call with Fallback
-    remote_reply = await call_remote_medgemma_adapter(adapter_key, user_prompt)
+    # 5. Remote MedGemma Adapter Call & Primary Model Synthesis
+    # Send ONLY the focused clinical query to MedGemma LoRA (keeps it focused & prevents prompt echo)
+    remote_reply = await call_remote_medgemma_adapter(adapter_key, clean_content)
     if remote_reply:
-        reply_text = remote_reply
-        entities = {"symptoms": [], "medications": []}
-    else:
-        # Local / Cloud LLM with domain specialty preamble & 512-token budget guidance
-        specialty_preamble = build_specialty_prompt_preamble(adapter_key)
-        if is_doctor_user and (not session_patient_id or session_patient_id == "general"):
-            base_instructions = (
-                "You are MedSys AI Clinical Platform, an advanced diagnostic copilot assisting a licensed physician.\n"
-                "The user is an attending doctor in general consultation or research mode.\n"
-                "Provide high-level, peer-physician clinical decision support, differential reasoning, evidence-grounded insights, and pharmacological recommendations.\n"
-                "Structure with Key Clinical Insights, Differential Diagnoses/Etiologies, and Evidence-Based Recommendations in Markdown.\n"
-                "Keep the response dense, high-yield, and strictly within 512 tokens."
-            )
-        else:
-            base_instructions = (
-                "You are MedSys AI Clinical Platform, an advanced diagnostic copilot.\n"
-                "Provide a clear, highly structured, evidence-grounded response in Markdown.\n"
-                "Structure with Key Findings, Differentials/Interpretation, and Next Steps.\n"
-                "Keep the response dense, high-yield, and strictly within 512 tokens."
-            )
-        system_instructions = specialty_preamble + base_instructions
-
-        reply_text, entities = await asyncio.gather(
-            model_router.generate_reply(user_prompt, system=system_instructions, images=body.images),
-            model_router.extract_chat_entities(clean_content),
+        context_parts.append(
+            f"[SPECIALIZED {adapter_label.upper()} ASSESSMENT & CLINICAL INSIGHTS]\n"
+            f"{remote_reply}"
         )
+        context_block = "\n\n".join(context_parts)
+        user_prompt = f"{context_block}\n\nClinical Query / Statement: {clean_content}"
+
+    # Local / Cloud LLM with domain specialty preamble & 512-token budget guidance
+    specialty_preamble = build_specialty_prompt_preamble(adapter_key)
+    if is_doctor_user and (not session_patient_id or session_patient_id == 'general'):
+        base_instructions = (
+            'You are MedSys AI Clinical Platform, an advanced diagnostic copilot assisting a licensed physician.\n'
+            'The user is an attending doctor in general consultation or research mode.\n'
+            'Synthesize the domain specialist assessment with the clinical context and evidence-grounded insights.\n'
+            'Provide high-level, peer-physician clinical decision support, differential reasoning, and pharmacological recommendations.\n'
+            'Structure with Key Clinical Insights, Differential Diagnoses/Etiologies, and Evidence-Based Recommendations in Markdown.\n'
+            'Keep the response dense, high-yield, and strictly within 512 tokens.'
+        )
+    else:
+        base_instructions = (
+            'You are MedSys AI Clinical Platform, an advanced diagnostic copilot.\n'
+            'Synthesize the specialized domain adapter assessment with the patient\'s records and symptoms.\n'
+            'Provide a clear, highly structured, evidence-grounded response in Markdown.\n'
+            'Structure with Key Findings, Differentials/Interpretation, and Next Steps.\n'
+            'Keep the response dense, high-yield, and strictly within 512 tokens.'
+        )
+    system_instructions = specialty_preamble + base_instructions
+
+    reply_text, entities = await asyncio.gather(
+        model_router.generate_reply(user_prompt, system=system_instructions, images=body.images),
+        model_router.extract_chat_entities(clean_content),
+    )
 
     # 6. Interactive quick options and symptom tracking
     opts = await quick_options.generate_quick_options(clean_content, reply_text)
