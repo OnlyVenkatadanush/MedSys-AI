@@ -185,17 +185,13 @@ export const mockFacilities: Facility[] = [
 ];
 
 export const mockProfile: ProfileRecord = {
-  fullName: "John Doe",
-  age: 30,
-  weightKg: 70,
-  heightCm: 170,
-  bmi: 24.2,
-  bloodGroup: "O+",
-  conditions: ["Seasonal allergic rhinitis"],
-  medications: [{ name: "Cetirizine", dosage: "10mg, as needed" }],
-  emergencyContact: {
-    name: "Sam Reyes",
-    relation: "Sibling",
-    phone: "+91 98765 43210",
-  },
+  fullName: "",
+  age: 0,
+  weightKg: 0,
+  heightCm: 0,
+  bmi: 0,
+  bloodGroup: "",
+  conditions: [],
+  medications: [],
+  emergencyContact: { name: "", relation: "", phone: "" },
 };

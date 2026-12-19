@@ -17,6 +17,7 @@ from app.routers import (
     mydata,
     patient,
     profile,
+    shared,
     symptoms,
 )
 from app.services.clerk_auth import require_clerk_auth
@@ -59,6 +60,7 @@ app.include_router(doctor.router)
 app.include_router(patient.router)
 app.include_router(appointments.router)
 app.include_router(documents.router)
+app.include_router(shared.router)
 
 # Legacy compatibility routers
 app.include_router(home.router, dependencies=auth_dep)

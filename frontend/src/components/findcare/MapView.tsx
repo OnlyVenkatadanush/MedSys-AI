@@ -138,7 +138,7 @@ function TomTomMapView({
     Object.values(markersRef.current).forEach((m) => m.remove());
     markersRef.current = {};
     facilities.forEach((f) => {
-      const marker = new Marker({ color: "#34f5c5" })
+      const marker = new Marker({ color: "#8b5cf6" })
         .setLngLat([f.lng, f.lat])
         .addTo(map.mapLibreMap);
       marker.getElement().addEventListener("click", () => onSelect(f.id));
@@ -262,7 +262,7 @@ function PlaceholderMap({
         className="absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            "linear-gradient(#223250 1px, transparent 1px), linear-gradient(90deg, #223250 1px, transparent 1px)",
+            "linear-gradient(#2b2152 1px, transparent 1px), linear-gradient(90deg, #2b2152 1px, transparent 1px)",
           backgroundSize: "32px 32px",
         }}
         aria-hidden="true"
@@ -303,8 +303,8 @@ function PlaceholderMap({
               className={[
                 "flex h-3 w-3 rounded-full ring-4 transition-all duration-150",
                 isSelected
-                  ? "bg-clay-alert ring-[#ff6b5e]/20 scale-125"
-                  : "bg-teal-deep ring-[#34f5c5]/15",
+                  ? "bg-clay-alert ring-[#ff6b81]/20 scale-125"
+                  : "bg-teal-deep ring-[#8b5cf6]/15",
               ].join(" ")}
             />
             {isSelected && (

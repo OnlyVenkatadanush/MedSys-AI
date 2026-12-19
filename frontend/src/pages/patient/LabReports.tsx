@@ -17,7 +17,7 @@ export const LabReports: React.FC = () => {
   const loadReports = async () => {
     try {
       setLoading(true);
-      const data = await fetchLabReports("pat_01");
+      const data = await fetchLabReports();
       setReports(data);
     } catch (err) {
       console.error("Failed to load lab reports", err);
@@ -31,7 +31,7 @@ export const LabReports: React.FC = () => {
     if (!file) return;
     try {
       setUploading(true);
-      await uploadLabReport(titleInput, "pat_01", file);
+      await uploadLabReport(titleInput, "", file);
       setFile(null);
       setTitleInput("");
       loadReports();
@@ -85,7 +85,7 @@ export const LabReports: React.FC = () => {
               disabled={uploading || !file}
               className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {uploading ? "Extracting & Uploading..." : "⚡ Upload & Run OCR Extractor"}
+              {uploading ? "Extracting & Uploading..." : "Upload & Run OCR Extractor"}
             </button>
           </form>
         </div>

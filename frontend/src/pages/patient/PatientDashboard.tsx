@@ -64,7 +64,7 @@ export const PatientDashboard: React.FC = () => {
               to="/patient/chat"
               className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
             >
-              <span>💬</span> AI Chatbot
+              AI Chatbot
             </Link>
           </div>
         }
@@ -81,7 +81,7 @@ export const PatientDashboard: React.FC = () => {
             <div className="vs-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="font-display text-lg tracking-tight text-ink flex items-center gap-2">
-                  <span>🩺</span> Doctor-Approved Advice & Prescriptions
+                  Doctor-Approved Advice & Prescriptions
                 </h2>
                 <span className="font-mono text-[10px] uppercase font-semibold text-teal-deep bg-teal-deep/10 px-2.5 py-1 rounded-full border border-teal-deep/20">
                   Verified by Doctor
@@ -150,10 +150,10 @@ export const PatientDashboard: React.FC = () => {
                             console.error("Failed to download PDF", err);
                           }
                         }}
-                        className="flex items-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-mono font-bold text-on-accent hover:bg-teal-700 transition-all shadow-xs active:scale-[0.98]"
+                        className="flex items-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-mono font-bold text-on-accent hover:bg-teal-deep transition-all shadow-xs active:scale-[0.98]"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        <span>📄 Download Official Prescription PDF</span>
+                        <span>Download Official Prescription PDF</span>
                       </button>
                     </div>
                   </div>
@@ -167,7 +167,7 @@ export const PatientDashboard: React.FC = () => {
             <div className="vs-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="font-display text-lg tracking-tight text-ink flex items-center gap-2">
-                  <span>🥗</span> Doctor Dietary Guidelines
+                  Doctor Dietary Guidelines
                 </h2>
                 <Link to="/patient/diet" className="font-mono text-xs text-teal-deep hover:underline font-semibold">
                   Manage Meals →
@@ -176,7 +176,7 @@ export const PatientDashboard: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-xl border border-teal-deep/30 bg-teal-deep/5 p-4 space-y-1">
-                  <span className="font-mono text-xs font-bold text-teal-deep block mb-1">✓ Recommended Foods</span>
+                  <span className="font-mono text-xs font-bold text-teal-deep block mb-1">Recommended Foods</span>
                   <ul className="text-xs text-ink list-disc list-inside space-y-1">
                     {(dashboard?.diet_plan?.allowed_foods || ["Fresh fruits", "Whole grains"]).map((item: string, i: number) => (
                       <li key={i}>{item}</li>
@@ -184,7 +184,7 @@ export const PatientDashboard: React.FC = () => {
                   </ul>
                 </div>
                 <div className="rounded-xl border border-clay-alert/30 bg-clay-alert/5 p-4 space-y-1">
-                  <span className="font-mono text-xs font-bold text-clay-alert block mb-1">✕ Foods to Restrict</span>
+                  <span className="font-mono text-xs font-bold text-clay-alert block mb-1">Foods to Restrict</span>
                   <ul className="text-xs text-ink list-disc list-inside space-y-1">
                     {(dashboard?.diet_plan?.restricted_foods || ["Excess sodium", "Processed sugar"]).map((item: string, i: number) => (
                       <li key={i}>{item}</li>
@@ -221,7 +221,7 @@ export const PatientDashboard: React.FC = () => {
                       onClick={() => handleTakeDose(med)}
                       className="w-full rounded-lg bg-gradient-to-r from-teal-deep to-pulse-cyan py-2 text-xs font-medium text-on-accent hover:opacity-90 transition-opacity mt-1"
                     >
-                      ✓ Log Dose as Taken
+                      Log Dose as Taken
                     </button>
                   </div>
                 ))}
@@ -234,13 +234,13 @@ export const PatientDashboard: React.FC = () => {
                 to="/patient/chat"
                 className="block p-3 rounded-xl border border-hairline bg-bg-mist hover:bg-surface-card font-mono text-xs font-medium text-ink transition-colors"
               >
-                💬 Ask Clarification AI Assistant →
+                Ask Clarification AI Assistant →
               </Link>
               <Link
                 to="/patient/lab-reports"
                 className="block p-3 rounded-xl border border-hairline bg-bg-mist hover:bg-surface-card font-mono text-xs font-medium text-ink transition-colors"
               >
-                📑 View Lab Reports & OCR Extractor →
+                View Lab Reports & OCR Extractor →
               </Link>
             </div>
           </div>

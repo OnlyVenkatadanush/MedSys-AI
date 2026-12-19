@@ -424,9 +424,14 @@ async def post_session_message(
         conditions_str = ", ".join(conditions_list) or "None listed"
 
         meds = (user_profile and user_profile.get("medications")) or []
-        if not meds and pat_record:
-            presc_docs = list(db.prescriptions.find({"patient_id": pat_record.get("id", user_id), "status": "active"}, {"_id": 0}))
-            meds = [{"name": p.get("medication_name"), "dosage": p.get("dosage", "")} for p in presc_docs if p.get("medication_name")]
+        # Merge medicines the patient listed with those their doctors prescribed (shared record).
+        presc_docs = list(db.prescriptions.find({"patient_id": user_id, "status": "active"}, {"_id": 0}))
+        have = {str(m.get("name", "")).lower() for m in meds if isinstance(m, dict)}
+        meds = list(meds) + [
+            {"name": p.get("medication_name"), "dosage": p.get("dosage", "")}
+            for p in presc_docs
+            if p.get("medication_name") and p["medication_name"].lower() not in have
+        ]
 
         meds_str = (
             ", ".join(

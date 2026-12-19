@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { X } from "lucide-react";
 import { createConsultation, finalizeConsultation, triggerAIDecisionSupport } from "@/services/clinicalService";
 import type { ConsultationSession, PrescriptionItem, Vitals } from "@/types";
 
@@ -109,8 +110,8 @@ export const ConsultationSessionModal: React.FC<Props> = ({
               Doctor Intake, AI Decision Support & Official Sign-off
             </p>
           </div>
-          <button onClick={onClose} className="text-stone hover:text-ink font-bold text-lg">
-            ✕
+          <button onClick={onClose} aria-label="Close" className="text-stone hover:text-ink">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -235,7 +236,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
                 {session.ai_suggestions.drug_interaction_warnings.length > 0 && (
                   <div className="rounded-xl border border-clay-alert/30 bg-clay-alert/5 p-4 space-y-1">
                     <span className="font-mono text-xs uppercase tracking-wider text-clay-alert font-bold block">
-                      ⚠️ Drug Safety & Interaction Warnings:
+                      Drug Safety & Interaction Warnings:
                     </span>
                     <ul className="text-xs text-ink list-disc list-inside space-y-1">
                       {session.ai_suggestions.drug_interaction_warnings.map((w, i) => (
@@ -376,8 +377,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
             </div>
 
             <div className="rounded-xl border border-teal-deep/30 bg-teal-deep/5 p-3 font-mono text-xs text-teal-deep flex items-center gap-2">
-              <span>🔒</span>
-              <span>Signing off publishes diagnosis, prescriptions, and diet directly to patient's care portal.</span>
+                            <span>Signing off publishes diagnosis, prescriptions, and diet directly to patient's care portal.</span>
             </div>
 
             <div className="flex justify-end gap-3 pt-2">

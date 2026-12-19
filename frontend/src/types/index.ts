@@ -171,6 +171,8 @@ export interface AppointmentRecord {
   status: "requested" | "confirmed" | "completed" | "cancelled";
   notes?: string;
   created_at: string;
+  /** How the doctor was emailed: queued | sent | failed:* | not_configured | skipped */
+  email_status?: string | null;
 }
 
 export interface AlertRecord {

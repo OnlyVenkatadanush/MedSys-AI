@@ -11,45 +11,50 @@
 @import "@fontsource/ibm-plex-mono/500.css";
 
 /*
- * "Vital Signal" design system.
- *
- * Legacy token names (bg-mist, ink, stone, hairline, surface-card, teal-deep,
- * clay-alert) are kept so every existing component re-themes without edits,
- * but their VALUES now describe a dark instrument-panel look:
- *   bg-mist       -> page background (midnight)
- *   surface-card  -> raised card surface
- *   ink           -> primary text (near-white)
- *   stone         -> muted text
- *   hairline      -> borders / dividers
- *   teal-deep     -> primary accent (mint pulse)
- *   clay-alert    -> serious / alert (coral)
+ * "Nocturne" design system — three accent colours only:
+ *   violet #8b5cf6 (primary)   coral #ff6b81 (alert / critical)   amber #ffc66b (highlight / caution)
+ * on a deep violet-black surface with off-white text. Legacy token names are kept so
+ * existing components re-theme without edits:
+ *   bg-mist -> page background     surface-card -> raised surface   ink -> text
+ *   stone -> muted text            hairline -> borders              teal-deep -> primary (violet)
+ *   pulse-cyan -> secondary (coral) clay-alert -> critical (coral)  amber -> highlight
  */
 @theme {
-  /* Core surfaces and text */
-  --color-bg-mist: #0a0f1a;
-  --color-surface-card: #111a2b;
-  --color-surface-raised: #17233a;
-  --color-ink: #e8eefc;
-  --color-stone: #8b9bb8;
-  --color-hairline: #223250;
+  --color-bg-mist: #0b0719;
+  --color-surface-card: #130b2e;
+  --color-surface-raised: #1b1240;
+  --color-ink: #f5f0ff;
+  --color-stone: #a89fc8;
+  --color-hairline: #2b2152;
 
-  /* Accent + status */
-  --color-teal-deep: #34f5c5;
-  --color-pulse-cyan: #38bdf8;
-  --color-indigo-thread: #818cf8;
-  --color-clay-alert: #ff6b5e;
-  --color-status-stable: #34f5c5;
-  --color-status-moderate: #fbbf24;
-  --color-status-serious: #ff6b5e;
+  --color-teal-deep: #8b5cf6;
+  --color-pulse-cyan: #ff6b81;
+  --color-indigo-thread: #8b5cf6;
+  --color-clay-alert: #ff6b81;
+  --color-amber: #ffc66b;
+  --color-status-stable: #8b5cf6;
+  --color-status-moderate: #ffc66b;
+  --color-status-serious: #ff6b81;
 
-  /* Text that sits ON the mint accent */
-  --color-on-accent: #04251c;
+  /* Text that sits ON a violet / gradient fill */
+  --color-on-accent: #1a0b2e;
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --radius-card: 1.25rem;
+}
+
+@property --vs-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes vs-spin {
+  to {
+    --vs-a: 360deg;
+  }
 }
 
 @layer base {
@@ -65,8 +70,8 @@
   body {
     background-color: var(--color-bg-mist);
     background-image:
-      radial-gradient(60rem 36rem at 85% -10%, rgb(56 189 248 / 0.10), transparent 60%),
-      radial-gradient(48rem 30rem at -5% 0%, rgb(52 245 197 / 0.08), transparent 55%);
+      radial-gradient(70rem 40rem at 80% -12%, rgb(139 92 246 / 0.28), transparent 60%),
+      radial-gradient(50rem 32rem at -6% 18%, rgb(255 107 129 / 0.10), transparent 60%);
     background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -80,14 +85,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-teal-deep);
+    outline: 2px solid var(--color-amber);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
   ::selection {
     background-color: var(--color-teal-deep);
-    color: var(--color-on-accent);
+    color: var(--color-ink);
   }
 
   ::-webkit-scrollbar {
@@ -110,9 +115,9 @@
     font-feature-settings: "tnum";
   }
 
-  /* Text painted with the signature mint -> cyan pulse gradient */
+  /* Text painted with the signature violet -> coral -> amber gradient */
   .text-pulse {
-    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
+    background-image: linear-gradient(105deg, #8b5cf6 0%, #ff6b81 58%, #ffc66b 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -121,34 +126,85 @@
 
 /* ---- Shared primitives -------------------------------------------------- */
 @layer components {
+  /*
+   * Perimeter trace: on hover/focus a bright arc travels around the element's
+   * border. Add .vs-trace to anything; .vs-card links/buttons, ghost buttons,
+   * chips and inputs already include it.
+   */
+  .vs-trace,
+  a.vs-card,
+  button.vs-card,
+  .vs-btn-ghost,
+  .vs-chip,
+  .vs-input {
+    position: relative;
+  }
+  .vs-trace::after,
+  a.vs-card::after,
+  button.vs-card::after,
+  .vs-btn-ghost::after,
+  .vs-chip::after,
+  .vs-input::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--vs-a),
+      transparent 0deg,
+      transparent 215deg,
+      #8b5cf6 265deg,
+      #ff6b81 315deg,
+      #ffc66b 350deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .vs-trace:hover::after,
+  .vs-trace:focus-visible::after,
+  a.vs-card:hover::after,
+  button.vs-card:hover::after,
+  .vs-btn-ghost:hover::after,
+  .vs-btn-ghost:focus-visible::after,
+  .vs-chip:hover::after {
+    opacity: 1;
+    animation: vs-spin 2.2s linear infinite;
+  }
+
   /* Raised glass panel */
   .vs-card {
-    background: linear-gradient(180deg, rgb(23 35 58 / 0.7), rgb(17 26 43 / 0.7));
+    background: linear-gradient(180deg, rgb(27 18 64 / 0.72), rgb(19 11 46 / 0.78));
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-card);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 40px -24px rgb(0 0 0 / 0.75);
   }
 
-  /* Primary action: mint -> cyan pulse */
+  /* Primary action: violet -> coral -> amber */
   .vs-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.125rem;
+    padding: 0.625rem 1.25rem;
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.875rem;
     color: var(--color-on-accent);
-    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
-    box-shadow: 0 8px 24px -10px rgb(52 245 197 / 0.55);
+    background-image: linear-gradient(110deg, #8b5cf6 0%, #ff6b81 58%, #ffc66b 100%);
+    box-shadow: 0 10px 30px -12px rgb(255 107 129 / 0.7);
     transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
   }
   .vs-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 12px 28px -10px rgb(52 245 197 / 0.7);
+    box-shadow: 0 14px 34px -12px rgb(255 107 129 / 0.85);
   }
   .vs-btn:disabled {
     opacity: 0.5;
@@ -162,18 +218,17 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.125rem;
+    padding: 0.625rem 1.25rem;
     border-radius: 999px;
     font-weight: 500;
     font-size: 0.875rem;
     color: var(--color-ink);
     border: 1px solid var(--color-hairline);
-    background: rgb(255 255 255 / 0.03);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    background: rgb(255 255 255 / 0.04);
+    transition: background 0.15s ease;
   }
   .vs-btn-ghost:hover {
-    background: rgb(255 255 255 / 0.07);
-    border-color: var(--color-stone);
+    background: rgb(255 255 255 / 0.08);
   }
 
   /* Filter / category chip */
@@ -187,36 +242,39 @@
     font-weight: 500;
     color: var(--color-stone);
     border: 1px solid var(--color-hairline);
-    background: rgb(255 255 255 / 0.02);
-    transition: all 0.15s ease;
+    background: rgb(255 255 255 / 0.03);
+    transition: color 0.15s ease, background 0.15s ease;
   }
   .vs-chip[aria-pressed="true"],
   .vs-chip[data-active="true"] {
     color: var(--color-on-accent);
     border-color: transparent;
-    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
+    background-image: linear-gradient(110deg, #8b5cf6, #ff6b81 60%, #ffc66b);
   }
-
 
   /* Form controls */
   .vs-input {
     width: 100%;
     border-radius: 0.875rem;
     border: 1px solid var(--color-hairline);
-    background: rgb(255 255 255 / 0.03);
+    background: rgb(255 255 255 / 0.04);
     padding: 0.625rem 0.875rem;
     font-size: 0.875rem;
     color: var(--color-ink);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
   }
   .vs-input::placeholder {
-    color: rgb(139 155 184 / 0.55);
+    color: rgb(168 159 200 / 0.55);
+  }
+  .vs-input:hover::after,
+  .vs-input:focus::after {
+    opacity: 1;
+    animation: vs-spin 2.6s linear infinite;
   }
   .vs-input:focus {
     outline: none;
-    border-color: rgb(52 245 197 / 0.6);
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: 0 0 0 4px rgb(52 245 197 / 0.10);
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: 0 0 0 4px rgb(139 92 246 / 0.16);
   }
   select.vs-input option {
     background: var(--color-surface-card);
@@ -246,8 +304,8 @@
     justify-content: center;
     border-radius: 999px;
     color: var(--color-on-accent);
-    background-image: radial-gradient(circle at 30% 25%, #b9fff0 0%, var(--color-teal-deep) 35%, var(--color-pulse-cyan) 100%);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 0 34px -4px rgb(52 245 197 / 0.55);
+    background-image: radial-gradient(circle at 30% 25%, #ffe3a8 0%, #ff6b81 45%, #8b5cf6 100%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 0 34px -4px rgb(255 107 129 / 0.55);
   }
 
   /* Status glow, driven by a data-status attribute */

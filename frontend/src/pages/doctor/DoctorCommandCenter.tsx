@@ -250,7 +250,7 @@ export const DoctorCommandCenter: React.FC = () => {
             label="Patients"
             value={data?.total_patients ?? 0}
             footer="Active panel"
-            accent="#34f5c5"
+            accent="#8b5cf6"
             loading={loading}
             onClick={() => navigate("/doctor/patients")}
             title="View all patients"
@@ -260,7 +260,7 @@ export const DoctorCommandCenter: React.FC = () => {
             label="Appointments today"
             value={data?.todays_appointments_count ?? 0}
             footer="Scheduled visits"
-            accent="#38bdf8"
+            accent="#8b5cf6"
             loading={loading}
             onClick={() => navigate("/doctor/appointments")}
             title="View today's schedule"
@@ -270,7 +270,7 @@ export const DoctorCommandCenter: React.FC = () => {
             label="Lab reviews"
             value={pendingLabs}
             footer={pendingLabs > 0 ? `${pendingLabs} pending review` : "All reviewed"}
-            accent="#fbbf24"
+            accent="#ffc66b"
             loading={loading}
             onClick={() => navigate("/doctor/patients")}
             title="View patient lab reports"
@@ -280,7 +280,7 @@ export const DoctorCommandCenter: React.FC = () => {
             label="Triage alerts"
             value={activeAlerts}
             footer={activeAlerts > 0 ? "Needs your review" : "Panel is stable"}
-            accent="#ff6b5e"
+            accent="#ff6b81"
             glow={false}
             loading={loading}
             onClick={jumpToTriage}
@@ -402,7 +402,7 @@ export const DoctorCommandCenter: React.FC = () => {
                   return (
                     <li key={apt.id} className="relative">
                       <span className="absolute -left-7 top-4 flex h-[19px] w-[19px] items-center justify-center rounded-full border border-teal-deep/50 bg-bg-mist">
-                        <span className="h-2 w-2 rounded-full bg-teal-deep shadow-[0_0_10px_#34f5c5]" />
+                        <span className="h-2 w-2 rounded-full bg-teal-deep shadow-[0_0_10px_#8b5cf6]" />
                       </span>
                       <div className="rounded-2xl border border-hairline bg-white/[0.03] p-4 transition-colors hover:border-teal-deep/40">
                         <div className="flex items-center justify-between gap-3">

@@ -68,7 +68,7 @@ export const DietManager: React.FC = () => {
             <div className="space-y-3">
               <div className="rounded-xl border border-teal-deep/30 bg-teal-deep/5 p-4 space-y-2">
                 <span className="font-mono text-xs font-bold text-teal-deep uppercase tracking-wider block">
-                  ✓ Foods Recommended:
+                  Foods Recommended:
                 </span>
                 <ul className="text-xs text-ink list-disc list-inside space-y-1">
                   {(dietPlan?.allowed_foods || ["Fresh vegetables", "Whole grains", "Lean proteins"]).map((item: string, i: number) => (
@@ -79,7 +79,7 @@ export const DietManager: React.FC = () => {
 
               <div className="rounded-xl border border-clay-alert/30 bg-clay-alert/5 p-4 space-y-2">
                 <span className="font-mono text-xs font-bold text-clay-alert uppercase tracking-wider block">
-                  ✕ Foods to Avoid:
+                  Foods to Avoid:
                 </span>
                 <ul className="text-xs text-ink list-disc list-inside space-y-1">
                   {(dietPlan?.restricted_foods || ["High sodium meals", "Refined sugars"]).map((item: string, i: number) => (

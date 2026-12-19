@@ -6,7 +6,7 @@ import { ConsultationSessionModal } from "./ConsultationSessionModal";
 
 export const DoctorDashboard: React.FC = () => {
   const [patients, setPatients] = useState<DoctorPatientAssignment[]>([]);
-  const [selectedPatientId, setSelectedPatientId] = useState<string>("pat_01");
+  const [selectedPatientId, setSelectedPatientId] = useState<string>("");
   const [timeline, setTimeline] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [showConsultModal, setShowConsultModal] = useState<boolean>(false);
@@ -196,7 +196,7 @@ export const DoctorDashboard: React.FC = () => {
                                   : "bg-clay-alert/10 text-clay-alert border border-clay-alert/20"
                               }`}
                             >
-                              {c.status === "finalized" ? "✓ Finalized & Signed Off" : "Draft"}
+                              {c.status === "finalized" ? "Finalized & Signed Off" : "Draft"}
                             </span>
                             <span className="font-mono text-xs text-stone">
                               {new Date(c.created_at).toLocaleDateString()}

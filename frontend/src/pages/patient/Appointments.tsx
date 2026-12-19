@@ -1,6 +1,11 @@
+import { formatAppointment } from "@/lib/appointmentDate";
 import React, { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
+import { useSearchParams } from "react-router-dom";
+import { X } from "lucide-react";
 import {
+  fetchMyDoctors,
+  type MyDoctor,
   fetchDoctorAvailability,
   requestPatientAppointment,
   fetchPatientAppointments,
@@ -20,12 +25,17 @@ import {
 } from "lucide-react";
 
 export const Appointments: React.FC = () => {
-  const [selectedDate, setSelectedDate] = useState<string>("2026-09-05");
+  const [searchParams] = useSearchParams();
+  const [doctors, setDoctors] = useState<MyDoctor[]>([]);
+  const [doctorsLoaded, setDoctorsLoaded] = useState<boolean>(false);
+  const [doctorId, setDoctorId] = useState<string>(searchParams.get("doctor") || "");
+  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [availability, setAvailability] = useState<DoctorAvailabilityData | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [reason, setReason] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [bookingNotice, setBookingNotice] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
 
   const [patientAppts, setPatientAppts] = useState<AppointmentRecord[]>([]);
   const [loadingAppts, setLoadingAppts] = useState<boolean>(true);
@@ -33,7 +43,17 @@ export const Appointments: React.FC = () => {
   const [latestConfirmed, setLatestConfirmed] = useState<AppointmentRecord | null>(null);
 
   useEffect(() => {
-    loadAvailability();
+    fetchMyDoctors()
+      .then((list) => {
+        setDoctors(list);
+        setDoctorId((cur) => (cur && list.some((d) => d.id === cur) ? cur : list[0]?.id || ""));
+      })
+      .catch((err) => console.error("Failed to load doctors", err))
+      .finally(() => setDoctorsLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (doctorId) loadAvailability();
     loadPatientAppointments();
 
     // Live auto-refresh polling every 8 seconds so the patient gets instant status updates
@@ -48,11 +68,11 @@ export const Appointments: React.FC = () => {
     }, 8000);
 
     return () => clearInterval(interval);
-  }, [selectedDate]);
+  }, [selectedDate, doctorId]);
 
   const loadAvailability = async () => {
     try {
-      const res = await fetchDoctorAvailability("doc_01", selectedDate);
+      const res = await fetchDoctorAvailability(doctorId, selectedDate);
       setAvailability(res);
       // Select first available slot by default if available
       const firstAvailable = res.slots.find((s) => s.status === "available");
@@ -78,17 +98,23 @@ export const Appointments: React.FC = () => {
 
   const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSlot || !reason.trim()) return;
+    if (!doctorId || !selectedSlot || !reason.trim()) return;
 
     try {
       setSubmitting(true);
       const fullDateTime = `${selectedDate}T${selectedSlot}`;
-      await requestPatientAppointment({
-        doctor_id: "doc_01",
+      const created = await requestPatientAppointment({
+        doctor_id: doctorId,
         appointment_date: fullDateTime,
         reason: reason.trim(),
         notes: notes.trim(),
       });
+      const docName = doctors.find((d) => d.id === doctorId)?.name || "your doctor";
+      setBookingNotice(
+        created.email_status === "queued" || created.email_status === "sent"
+          ? { tone: "ok", text: `Request sent. ${docName} is being notified by email and will confirm in the app.` }
+          : { tone: "warn", text: `Request saved and visible to ${docName} in their portal. Email notification isn't set up on this server yet.` },
+      );
 
       setReason("");
       setNotes("");
@@ -112,6 +138,17 @@ export const Appointments: React.FC = () => {
       />
 
       <div className="px-5 sm:px-8 space-y-6">
+        {bookingNotice && (
+          <div
+            className={`flex items-start justify-between gap-3 rounded-2xl border p-4 text-xs font-medium ${
+              bookingNotice.tone === "ok" ? "border-teal-deep/30 bg-teal-deep/5 text-teal-deep" : "border-hairline bg-surface-card text-stone"
+            }`}
+          >
+            <span>{bookingNotice.text}</span>
+            <button onClick={() => setBookingNotice(null)} aria-label="Dismiss" className="shrink-0 text-stone hover:text-ink"><X className="h-4 w-4" /></button>
+          </div>
+        )}
+
         {/* REAL-TIME APPOINTMENT CONFIRMATION ALERT BANNER */}
         {latestConfirmed && (
           <motion.div
@@ -125,7 +162,7 @@ export const Appointments: React.FC = () => {
               </div>
               <div>
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-teal-deep block">
-                  ⚡ LIVE APPOINTMENT UPDATE
+                  LIVE APPOINTMENT UPDATE
                 </span>
                 <p className="text-xs text-ink font-semibold">
                   Your appointment with <span className="text-teal-deep">{latestConfirmed.doctor_name}</span> is confirmed for{" "}
@@ -175,12 +212,23 @@ export const Appointments: React.FC = () => {
             </button>
           </div>
 
-          <span className="font-mono text-xs text-stone hidden sm:inline">
-            Assigned Doctor: <span className="font-semibold text-ink">Dr. Sarah Smith, MD</span>
-          </span>
+          {doctors.length > 0 && (
+            <label className="hidden items-center gap-2 font-mono text-xs text-stone sm:flex">
+              Doctor
+              <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className="vs-input !py-1.5">
+                {doctors.map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
-        {activeTab === "book" ? (
+        {doctorsLoaded && doctors.length === 0 && activeTab === "book" ? (
+          <div className="vs-card p-8 text-center font-mono text-sm text-stone">
+            You are not linked to a doctor yet. Once a doctor adds you to their patients, you can book appointments here.
+          </div>
+        ) : activeTab === "book" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* DOCTOR AVAILABILITY SCHEDULE (7 COLS) */}
             <div className="lg:col-span-7 vs-card p-6 shadow-xs space-y-6">
@@ -195,7 +243,7 @@ export const Appointments: React.FC = () => {
                     Available
                   </span>
                   <span className="flex items-center gap-1 text-xs text-stone font-mono">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-clay-alert" />
                     Busy
                   </span>
                 </div>
@@ -219,11 +267,11 @@ export const Appointments: React.FC = () => {
 
                 <div className="w-full sm:w-auto flex items-center gap-3 bg-surface-card p-3 rounded-xl border border-hairline shrink-0">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-deep/10 text-teal-deep font-bold font-mono">
-                    SS
+                    {(doctors.find((d) => d.id === doctorId)?.name || "?").replace(/^Dr\.?\s*/i, "").slice(0, 2).toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-ink">Dr. Sarah Smith, MD</p>
-                    <p className="text-[10px] text-stone">Cardiology & Internal Medicine</p>
+                    <p className="text-xs font-semibold text-ink">{doctors.find((d) => d.id === doctorId)?.name || "No doctor"}</p>
+                    <p className="text-[10px] text-stone">{doctors.find((d) => d.id === doctorId)?.specialization}</p>
                   </div>
                 </div>
               </div>
@@ -259,7 +307,7 @@ export const Appointments: React.FC = () => {
                         </div>
 
                         {!isAvailable ? (
-                          <span className="font-mono text-[10px] font-bold text-rose-500 uppercase flex items-center gap-1">
+                          <span className="font-mono text-[10px] font-bold text-clay-alert uppercase flex items-center gap-1">
                             <Ban className="h-3 w-3" />
                             Busy
                           </span>
@@ -296,7 +344,7 @@ export const Appointments: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1">
-                    Reason for Visit <span className="text-rose-500">*</span>
+                    Reason for Visit <span className="text-clay-alert">*</span>
                   </label>
                   <input
                     required
@@ -322,7 +370,7 @@ export const Appointments: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting || !selectedSlot || !reason.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-deep py-3 text-xs font-semibold text-on-accent shadow-xs hover:bg-teal-700 active:scale-95 transition-all disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-deep py-3 text-xs font-semibold text-on-accent shadow-xs hover:bg-teal-deep active:scale-95 transition-all disabled:opacity-50"
                 >
                   {submitting ? (
                     <span>Submitting Request…</span>
@@ -371,7 +419,7 @@ export const Appointments: React.FC = () => {
                       key={appt.id}
                       className={`rounded-2xl border bg-surface-card p-6 shadow-xs space-y-4 transition-all ${
                         isRequested
-                          ? "border-amber-500/30 ring-1 ring-amber-500/10"
+                          ? "border-amber/30 ring-1 ring-amber/10"
                           : isConfirmed
                           ? "border-teal-deep/30"
                           : "border-hairline"
@@ -385,12 +433,12 @@ export const Appointments: React.FC = () => {
                         <span
                           className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
                             isRequested
-                              ? "bg-amber-500/15 text-amber-300 dark:text-amber-400 border border-amber-500/30"
+                              ? "bg-amber/15 text-amber dark:text-amber border border-amber/30"
                               : isConfirmed
-                              ? "bg-emerald-500/15 text-emerald-300 dark:text-emerald-400 border border-emerald-500/30"
+                              ? "bg-teal-deep/15 text-teal-deep dark:text-teal-deep border border-teal-deep/30"
                               : appt.status === "completed"
                               ? "bg-teal-deep/10 text-teal-deep"
-                              : "bg-rose-500/15 text-rose-300 dark:text-rose-400"
+                              : "bg-clay-alert/15 text-clay-alert dark:text-clay-alert"
                           }`}
                         >
                           {isRequested ? "Pending Doctor Approval" : appt.status}
@@ -401,13 +449,7 @@ export const Appointments: React.FC = () => {
                         <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                           <Clock className="h-4 w-4 text-teal-deep" />
                           <span>
-                            {new Date(appt.appointment_date || appt.date_time || Date.now()).toLocaleString("en-US", {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                            })}
+                            {formatAppointment(appt.appointment_date || appt.date_time)}
                           </span>
                         </div>
                         <p className="text-xs text-stone">
@@ -419,7 +461,7 @@ export const Appointments: React.FC = () => {
 
                       <div className="text-[11px] text-stone font-mono flex items-center justify-between border-t border-hairline/40 pt-2">
                         <span>Submitted: {new Date(appt.created_at).toLocaleDateString()}</span>
-                        {isRequested && <span className="text-amber-300 font-semibold">Doctor Reviewing</span>}
+                        {isRequested && <span className="text-amber font-semibold">Doctor Reviewing</span>}
                       </div>
                     </div>
                   );

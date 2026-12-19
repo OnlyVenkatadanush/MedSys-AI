@@ -15,7 +15,7 @@ export function Avatar({
 }) {
   return (
     <div
-      className="relative shrink-0 rounded-[28px] bg-gradient-to-br from-teal-deep to-pulse-cyan p-[3px] shadow-[0_0_44px_-8px_rgb(52_245_197/0.65)]"
+      className="relative shrink-0 rounded-[28px] bg-gradient-to-br from-teal-deep to-pulse-cyan p-[3px] shadow-[0_0_44px_-8px_rgb(139_92_246/0.65)]"
       style={{ width: size, height: size }}
     >
       {src ? (
@@ -52,7 +52,7 @@ export function SectionCard({
     <section
       className={[
         "vs-card p-6",
-        alert ? "!border-clay-alert/35 shadow-[0_0_60px_-24px_#ff6b5e]" : "",
+        alert ? "!border-clay-alert/35 shadow-[0_0_60px_-24px_#ff6b81]" : "",
         className,
       ].join(" ")}
     >
@@ -85,7 +85,7 @@ export function StatTile({
   label,
   value,
   unit,
-  accent = "#34f5c5",
+  accent = "#8b5cf6",
 }: {
   icon: LucideIcon;
   label: string;
@@ -115,20 +115,20 @@ export function StatTile({
 }
 
 const BMI_ZONES = [
-  { label: "Underweight", from: 0, to: 18.5, color: "#fbbf24" },
-  { label: "Normal", from: 18.5, to: 25, color: "#34f5c5" },
-  { label: "Overweight", from: 25, to: 30, color: "#fb923c" },
-  { label: "Obese", from: 30, to: 40, color: "#ff6b5e" },
+  { label: "Underweight", from: 0, to: 18.5, color: "#ffc66b" },
+  { label: "Normal", from: 18.5, to: 25, color: "#8b5cf6" },
+  { label: "Overweight", from: 25, to: 30, color: "#ffc66b" },
+  { label: "Obese", from: 30, to: 40, color: "#ff6b81" },
 ];
 const BMI_MIN = 15;
 const BMI_MAX = 40;
 
 export function bmiCategory(bmi: number): { label: string; color: string } {
-  if (!bmi || bmi <= 0) return { label: "Unknown", color: "#8b9bb8" };
-  if (bmi < 18.5) return { label: "Underweight", color: "#fbbf24" };
-  if (bmi < 25) return { label: "Normal weight", color: "#34f5c5" };
-  if (bmi < 30) return { label: "Overweight", color: "#fb923c" };
-  return { label: "Obese", color: "#ff6b5e" };
+  if (!bmi || bmi <= 0) return { label: "Unknown", color: "#a89fc8" };
+  if (bmi < 18.5) return { label: "Underweight", color: "#ffc66b" };
+  if (bmi < 25) return { label: "Normal weight", color: "#8b5cf6" };
+  if (bmi < 30) return { label: "Overweight", color: "#ffc66b" };
+  return { label: "Obese", color: "#ff6b81" };
 }
 
 /** Segmented BMI scale with a marker at the user's position. */

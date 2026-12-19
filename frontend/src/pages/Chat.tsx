@@ -235,7 +235,7 @@ export default function Chat({
   const generalMode = selectedPatient === "general" || !selectedPatient;
 
   return (
-    <div className="relative flex h-dvh max-w-full flex-col overflow-hidden bg-bg-mist font-sans text-ink">
+    <div className="relative flex h-[calc(100dvh-4rem)] max-w-full flex-col overflow-hidden bg-bg-mist font-sans text-ink">
       {/* ambient glow */}
       <div className="pointer-events-none absolute -top-32 left-1/3 h-80 w-[40rem] rounded-full bg-teal-deep/10 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-40 right-10 h-72 w-[34rem] rounded-full bg-pulse-cyan/10 blur-3xl" aria-hidden="true" />
@@ -291,7 +291,7 @@ export default function Chat({
                 <div>
                   <p className="font-display text-[15px] font-semibold leading-tight text-ink">AI Clinical Companion</p>
                   <p className="flex items-center gap-1.5 font-mono text-[10.5px] text-stone">
-                    <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#34f5c5]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#8b5cf6]" />
                     Grounded on your records
                   </p>
                 </div>
@@ -310,7 +310,7 @@ export default function Chat({
           {/* Message feed */}
           <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-8 sm:px-8">
             <motion.div
-              className="mx-auto flex max-w-3xl flex-col gap-6"
+              className="mx-auto flex w-full max-w-[1500px] flex-col gap-6"
               variants={staggerContainer(0.06)}
               initial="hidden"
               animate="show"
@@ -347,7 +347,7 @@ export default function Chat({
                     )}
                   </div>
 
-                  <div className="grid w-full max-w-2xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
+                  <div className="grid w-full max-w-5xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
                     {suggestions.map((chip) => (
                       <button
                         key={chip.title}
@@ -379,7 +379,7 @@ export default function Chat({
 
           {/* Composer */}
           <div className="shrink-0 bg-gradient-to-t from-bg-mist via-bg-mist/90 to-transparent px-5 pb-4 pt-2 sm:px-8">
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto w-full max-w-[1500px]">
               {isModelSwitching && (
                 <p className="mb-2 text-center font-mono text-xs text-status-moderate">
                   Model transition in progress — loading Ollama weights into VRAM...

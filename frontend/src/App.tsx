@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import { MyDoctors } from "@/pages/patient/MyDoctors";
 import { AuthenticateWithRedirectCallback } from "@clerk/clerk-react";
 import { AuthTokenBridge } from "@/components/auth/AuthTokenBridge";
 import { ProtectedLayout } from "@/components/auth/ProtectedLayout";
@@ -8,9 +9,7 @@ import Profile from "@/pages/Profile";
 import Home from "@/pages/Home";
 import MyData from "@/pages/MyData";
 
-import { SelectRolePage } from "@/pages/auth/SelectRolePage";
-import { RoleLoginPage } from "@/pages/auth/RoleLoginPage";
-import { DoctorRegistrationPage } from "@/pages/auth/DoctorRegistration";
+import { AuthPage } from "@/pages/auth/AuthPage";
 import { PatientActivationPage } from "@/pages/auth/PatientActivationPage";
 
 import { DoctorCommandCenter } from "@/pages/doctor/DoctorCommandCenter";
@@ -37,24 +36,17 @@ export default function App() {
       <Routes>
         {/* Public Landing, Role Selection, SSO & Password Activation */}
         <Route path="/" element={<Landing />} />
-        <Route path="/select-role" element={<SelectRolePage />} />
-        <Route path="/doctor/register" element={<DoctorRegistrationPage />} />
         <Route path="/activate-account" element={<PatientActivationPage />} />
         <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
 
-        {/* Clerk Sign-In & Sign-Up Routes with Wildcards for OAuth Callbacks */}
-        <Route path="/sign-in" element={<RoleLoginPage />} />
-        <Route path="/sign-in/*" element={<RoleLoginPage />} />
-        <Route path="/sign-in/:role" element={<RoleLoginPage />} />
-        <Route path="/sign-in/:role/*" element={<RoleLoginPage />} />
-        <Route path="/sign-up" element={<RoleLoginPage />} />
-        <Route path="/sign-up/*" element={<RoleLoginPage />} />
-        <Route path="/sign-up/:role" element={<RoleLoginPage />} />
-        <Route path="/sign-up/:role/*" element={<RoleLoginPage />} />
+        {/* Clerk sign-in / sign-up (wildcards for OAuth callbacks) */}
+        <Route path="/sign-in/*" element={<AuthPage />} />
+        <Route path="/sign-up/*" element={<AuthPage />} />
 
         {/* Protected App Shell */}
         <Route element={<ProtectedLayout />}>
           <Route path="/dashboard" element={<Navigate to="/doctor/dashboard" replace />} />
+          <Route path="/choose-portal" element={null} />
 
           {/* Doctor Portal Routes */}
           <Route path="/doctor/dashboard" element={<DoctorCommandCenter />} />
@@ -72,6 +64,8 @@ export default function App() {
           <Route path="/patient/diet" element={<DietManager />} />
           <Route path="/patient/chat" element={<PatientChat />} />
           <Route path="/patient/lab-reports" element={<LabReports />} />
+          <Route path="/patient/doctors" element={<MyDoctors />} />
+          <Route path="/patient/doctors/:id" element={<MyDoctors />} />
           <Route path="/patient/appointments" element={<PatientAppointmentsPage />} />
           <Route path="/appointments" element={<PatientAppointmentsPage />} />
 
@@ -82,6 +76,9 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/mydata" element={<MyData />} />
         </Route>
+
+        {/* Old role-selection / registration URLs and anything unknown */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );

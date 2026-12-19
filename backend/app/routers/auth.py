@@ -20,6 +20,7 @@ from app.models_v2 import (
     PatientWizardCreateIn,
     PatientWizardOut,
 )
+from app.services import care_record_service as crs
 from app.services.audit_service import log_audit_event
 from app.services.clerk_auth import (
     AuthenticatedUser,
@@ -50,8 +51,16 @@ async def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict:
     is exactly "a real profile exists". Demo-mode sessions always have one
     (auto-provisioned on first use), so this only ever gates real Clerk
     logins into the one-time registration screen."""
+    # One sign-in can hold both a doctor and a patient record; report which exist
+    # so the client can offer to add the missing one.
+    roles = []
+    if get_doctor_db().doctors.find_one({"clerk_id": user.clerk_id}, {"_id": 1}):
+        roles.append("doctor")
+    if get_patient_db().patients.find_one({"clerk_id": user.clerk_id}, {"_id": 1}):
+        roles.append("patient")
     return {
         "role": user.role,
+        "roles": roles,
         "hasProfile": user.user_id != user.clerk_id,
         "fullName": user.full_name,
         "email": user.email,
@@ -79,15 +88,6 @@ async def register_patient_account(
             "email": already_linked["email"],
             "message": "This Clerk account is already registered as a patient.",
         }
-
-    already_linked_as_doctor = get_doctor_db().doctors.find_one(
-        {"clerk_id": identity.clerk_id}, {"_id": 0, "id": 1}
-    )
-    if already_linked_as_doctor:
-        raise HTTPException(
-            status_code=400,
-            detail="This Google account is already registered as a Doctor. Sign in through the Doctor portal, or use a different account to register as a Patient.",
-        )
 
     # A doctor's Add Patient Wizard creates a fully active patient record
     # directly (no email invitation step — see add_patient_wizard), so it
@@ -230,15 +230,6 @@ async def register_doctor_account(
             "message": "This Clerk account is already registered as a doctor.",
         }
 
-    already_linked_as_patient = get_patient_db().patients.find_one(
-        {"clerk_id": identity.clerk_id}, {"_id": 0, "id": 1}
-    )
-    if already_linked_as_patient:
-        raise HTTPException(
-            status_code=400,
-            detail="This Google account is already registered as a Patient. Sign in through the Patient portal, or use a different account to register as a Doctor.",
-        )
-
     if db.doctors.find_one({"email": payload.email.lower()}):
         raise HTTPException(status_code=400, detail="A doctor account with this email already exists.")
 
@@ -354,23 +345,40 @@ async def add_patient_wizard(
     # Step 3: Insert Conditions & Allergies
     for cond in payload.medical.conditions:
         if cond.get("condition_name"):
+            cond_id = f"cond_{uuid.uuid4().hex[:10]}"
             db.patient_conditions.insert_one({
-                "id": f"cond_{uuid.uuid4().hex[:10]}",
+                "id": cond_id,
                 "patient_id": patient_id,
                 "condition_name": cond["condition_name"],
                 "diagnosed_date": now[:10],
                 "status": "active",
             })
+            crs.mirror(
+                patient_id=patient_id, record_type="condition",
+                payload={"name": cond["condition_name"], "diagnosed_date": now[:10]},
+                source_collection="patient_conditions", source_id=cond_id,
+                created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+            )
 
     for alg in payload.medical.allergies:
         if alg.get("allergen"):
+            alg_id = f"alg_{uuid.uuid4().hex[:10]}"
             db.allergies.insert_one({
-                "id": f"alg_{uuid.uuid4().hex[:10]}",
+                "id": alg_id,
                 "patient_id": patient_id,
                 "allergen": alg["allergen"],
                 "reaction": alg.get("reaction", "Reaction noted"),
                 "severity": alg.get("severity", "moderate"),
             })
+            crs.mirror(
+                patient_id=patient_id, record_type="allergy",
+                payload={
+                    "name": alg["allergen"], "reaction": alg.get("reaction", "Reaction noted"),
+                    "severity": alg.get("severity", "moderate"),
+                },
+                source_collection="allergies", source_id=alg_id,
+                created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+            )
 
     # Step 4: Insert Initial Clinical Consultation Notes if provided
     if payload.clinical and (payload.clinical.initial_symptoms or payload.clinical.initial_doctor_notes):

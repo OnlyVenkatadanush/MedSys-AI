@@ -34,27 +34,6 @@ export const CommandPalette: React.FC = () => {
 
   const items: CommandItem[] = [
     {
-      id: "p1",
-      label: "John Doe (Patient ID: pat_01)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_01"),
-    },
-    {
-      id: "p2",
-      label: "Emma Watson (Patient ID: pat_02)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_02"),
-    },
-    {
-      id: "p3",
-      label: "Robert Chen (Patient ID: pat_03)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_03"),
-    },
-    {
       id: "n2",
       label: "My Patients Directory",
       category: "Navigation",

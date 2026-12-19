@@ -31,8 +31,8 @@ interface ProfileFormProps {
 export function ProfileForm({ initial, saving, error, onCancel, onSave }: ProfileFormProps) {
   const [form, setForm] = useState<ProfileInput>(() => {
     const base = initial ? { ...initial } : EMPTY;
-    if (!base.fullName || base.fullName.trim().toLowerCase() === "patient") {
-      base.fullName = "John Doe";
+    if (base.fullName.trim().toLowerCase() === "patient") {
+      base.fullName = "";
     }
     return base;
   });

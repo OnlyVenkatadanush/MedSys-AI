@@ -50,7 +50,7 @@ import {
 
 export const ActiveConsultationSuite: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const patientId = id || "pat_01";
+  const patientId = id || "";
   const navigate = useNavigate();
   const { user } = useUser();
 
@@ -415,13 +415,13 @@ export const ActiveConsultationSuite: React.FC = () => {
                 </div>
                 <div className="rounded-xl bg-teal-deep/10 border border-teal-deep/20 px-3 py-2 text-center">
                   <span className="font-mono text-[10px] uppercase font-bold text-teal-deep block">SpO2</span>
-                  <span className="font-mono text-xs font-bold text-emerald-300">{vitals.spo2_pct} %</span>
+                  <span className="font-mono text-xs font-bold text-teal-deep">{vitals.spo2_pct} %</span>
                 </div>
               </>
             ) : (
               <div className="rounded-xl bg-bg-mist border border-hairline px-4 py-2 text-center">
                 <span className="font-mono text-xs text-stone block font-medium">Vitals Status:</span>
-                <span className="font-mono text-xs font-bold text-amber-300">Pending Intake Entry</span>
+                <span className="font-mono text-xs font-bold text-amber">Pending Intake Entry</span>
               </div>
             )}
           </div>
@@ -464,7 +464,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   onClick={handleLoadBaselineVitals}
                   className="rounded-full border border-hairline bg-surface-card px-3.5 py-1.5 text-xs font-mono text-stone hover:border-teal-deep hover:text-ink transition-colors"
                 >
-                  ⚡ Load Patient Baseline Vitals
+                  Load Patient Baseline Vitals
                 </button>
                 <button
                   type="button"
@@ -473,7 +473,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   className="flex items-center gap-2 rounded-full border border-hairline bg-bg-mist px-4 py-1.5 text-xs font-mono text-ink hover:border-teal-deep transition-all"
                 >
                   <Mic className={`h-4 w-4 ${isDictating ? "text-clay-alert animate-ping" : "text-teal-deep"}`} />
-                  <span>{isDictating ? "Parsing Speech..." : "🎙️ Voice Dictation"}</span>
+                  <span>{isDictating ? "Parsing Speech..." : "Voice Dictation"}</span>
                 </button>
               </div>
             </div>
@@ -507,7 +507,7 @@ export const ActiveConsultationSuite: React.FC = () => {
               <div className="rounded-xl border border-hairline bg-bg-mist/50 p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-mono text-xs uppercase font-bold text-stone">Record Consultation Vitals</h4>
-                  {vitalsRecorded && <span className="font-mono text-[10px] text-teal-deep font-bold">✓ Vitals Logged</span>}
+                  {vitalsRecorded && <span className="font-mono text-[10px] text-teal-deep font-bold">Vitals Logged</span>}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -612,14 +612,14 @@ export const ActiveConsultationSuite: React.FC = () => {
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg"
                   onChange={(e) => setLabFile(e.target.files?.[0] || null)}
-                  className="w-full sm:flex-1 text-xs text-stone file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-teal-deep file:text-on-accent hover:file:bg-teal-700"
+                  className="w-full sm:flex-1 text-xs text-stone file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-teal-deep file:text-on-accent hover:file:bg-teal-deep"
                 />
                 <button
                   type="submit"
                   disabled={!labFile || uploadingLab}
-                  className="w-full sm:w-auto rounded-xl bg-teal-deep text-on-accent px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-700 disabled:opacity-50 transition-colors shrink-0"
+                  className="w-full sm:w-auto rounded-xl bg-teal-deep text-on-accent px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-deep disabled:opacity-50 transition-colors shrink-0"
                 >
-                  {uploadingLab ? "Parsing OCR..." : "⚡ Upload & Run OCR"}
+                  {uploadingLab ? "Parsing OCR..." : "Upload & Run OCR"}
                 </button>
               </form>
             </div>
@@ -658,7 +658,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                       onClick={() => setDiagnosisInput("")}
                       className="flex items-center gap-1.5 rounded-full border border-dashed border-stone/50 bg-surface-card px-3.5 py-1.5 text-xs font-mono text-stone hover:text-ink hover:border-ink transition-all"
                     >
-                      <span>✏️ Type Custom Diagnosis / Clear AI</span>
+                      <span>Type Custom Diagnosis / Clear AI</span>
                     </button>
                   </div>
 
@@ -747,7 +747,7 @@ export const ActiveConsultationSuite: React.FC = () => {
               <div className="rounded-xl border border-clay-alert bg-clay-alert/10 p-4 space-y-2">
                 <div className="flex items-center gap-2 text-clay-alert font-bold font-mono text-xs">
                   <ShieldAlert className="h-4 w-4" />
-                  <span>⚠️ REAL-TIME DRUG SAFETY CONTRAINDICATION WARNING</span>
+                  <span>REAL-TIME DRUG SAFETY CONTRAINDICATION WARNING</span>
                 </div>
                 {safetyWarnings.map((w, idx) => (
                   <p key={idx} className="text-xs text-clay-alert font-mono">
@@ -785,7 +785,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddPrescription}
-                  className="rounded-xl bg-teal-deep text-on-accent text-xs font-mono font-semibold py-2.5 hover:bg-teal-700 transition-colors"
+                  className="rounded-xl bg-teal-deep text-on-accent text-xs font-mono font-semibold py-2.5 hover:bg-teal-deep transition-colors"
                 >
                   + Add & Check Safety
                 </button>
@@ -828,7 +828,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   className="flex items-center gap-1.5 rounded-full border border-teal-deep/30 bg-teal-deep/10 px-3.5 py-1 font-mono text-xs text-teal-deep hover:bg-teal-deep/20 font-bold transition-all disabled:opacity-50"
                 >
                   <Sparkles className={`h-3.5 w-3.5 ${generatingDiet ? "animate-spin" : ""}`} />
-                  <span>{generatingDiet ? "Generating Diet..." : "🤖 Auto-Generate AI Diet Plan"}</span>
+                  <span>{generatingDiet ? "Generating Diet..." : "Auto-Generate AI Diet Plan"}</span>
                 </button>
               </div>
               <textarea
@@ -867,8 +867,8 @@ export const ActiveConsultationSuite: React.FC = () => {
                 <div className="space-y-1.5 pt-1">
                   {labOrders.map((lo, idx) => (
                     <div key={idx} className="flex items-center justify-between rounded-lg border border-hairline bg-surface-card p-2 text-xs">
-                      <span className="font-semibold text-ink">🧪 {lo.test_name}</span>
-                      <span className="font-mono text-[10px] bg-amber-500/10 text-amber-300 font-bold px-2 py-0.5 rounded-full">
+                      <span className="font-semibold text-ink">{lo.test_name}</span>
+                      <span className="font-mono text-[10px] bg-amber/10 text-amber font-bold px-2 py-0.5 rounded-full">
                         Pending Order
                       </span>
                     </div>
@@ -933,7 +933,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   />
                   <p className="font-mono text-[11px] text-stone mt-1">
                     {noFollowUp
-                      ? "✓ No follow-up appointment will be booked."
+                      ? "No follow-up appointment will be booked."
                       : "Auto-reserves a confirmed appointment in MongoDB for this patient."}
                   </p>
                 </div>
@@ -973,7 +973,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   <p><span className="font-semibold">Follow-up Date:</span> {followUpDate}</p>
                 </div>
                 <div className="rounded-lg bg-teal-deep/10 border border-teal-deep/20 p-3 text-[11px] font-mono text-teal-deep">
-                  ✓ Prescriptions & Diet Plan will sync directly to the Patient Portal upon sign-off.
+                  Prescriptions & Diet Plan will sync directly to the Patient Portal upon sign-off.
                 </div>
               </div>
             </div>
@@ -988,10 +988,10 @@ export const ActiveConsultationSuite: React.FC = () => {
               <button
                 onClick={handleFinalizeSession}
                 disabled={finalizing}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-3 text-xs font-mono font-bold text-white hover:bg-emerald-700 transition-colors shadow-md"
+                className="flex items-center gap-2 rounded-xl bg-teal-deep px-8 py-3 text-xs font-mono font-bold text-white hover:bg-teal-deep transition-colors shadow-md"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>{finalizing ? "Signing Off..." : "⚡ Sign Off & Sync to Patient Portal"}</span>
+                <span>{finalizing ? "Signing Off..." : "Sign Off & Sync to Patient Portal"}</span>
               </button>
             </div>
           </div>
@@ -999,11 +999,11 @@ export const ActiveConsultationSuite: React.FC = () => {
 
         {/* STEP 5: CONSULTATION COMPLETED & OFFICIAL PDF EXPORT */}
         {consultStep === 5 && (
-          <div className="rounded-2xl border border-emerald-500/30 bg-surface-card p-6 sm:p-8 space-y-6 shadow-xl animate-in fade-in duration-300">
+          <div className="rounded-2xl border border-teal-deep/30 bg-surface-card p-6 sm:p-8 space-y-6 shadow-xl animate-in fade-in duration-300">
             {/* Header / Success Banner */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-hairline pb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-deep/10 text-teal-deep border border-teal-deep/20">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
@@ -1030,7 +1030,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   type="button"
                   onClick={handleDownloadPdf}
                   disabled={downloadingPdf}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-teal-deep px-6 py-3 text-xs font-mono font-bold text-on-accent hover:bg-teal-700 shadow-md transition-all active:scale-[0.98] disabled:opacity-50"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-teal-deep px-6 py-3 text-xs font-mono font-bold text-on-accent hover:bg-teal-deep shadow-md transition-all active:scale-[0.98] disabled:opacity-50"
                 >
                   {downloadingPdf ? (
                     <>
@@ -1040,7 +1040,7 @@ export const ActiveConsultationSuite: React.FC = () => {
                   ) : (
                     <>
                       <Download className="h-4 w-4" />
-                      <span>📄 1-Click Download Official Prescription PDF</span>
+                      <span>1-Click Download Official Prescription PDF</span>
                     </>
                   )}
                 </button>
@@ -1089,7 +1089,7 @@ export const ActiveConsultationSuite: React.FC = () => {
               {/* Diagnosis & Notes */}
               <div className="space-y-2">
                 <span className="font-mono text-[10px] font-bold text-stone uppercase block">Confirmed Clinical Diagnosis</span>
-                <p className="font-sans font-bold text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
+                <p className="font-sans font-bold text-sm text-teal-deep bg-teal-deep/10 border border-teal-deep/30 rounded-lg p-3">
                   {diagnosisInput || "Clinical Assessment & Wellness Plan"}
                 </p>
                 {doctorProgressNotes && (
@@ -1149,7 +1149,7 @@ export const ActiveConsultationSuite: React.FC = () => {
             {/* Bottom Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-hairline">
               <span className="font-mono text-xs text-stone">
-                ✓ Ready for physical printing or PDF distribution to patient.
+                Ready for physical printing or PDF distribution to patient.
               </span>
               <button
                 type="button"

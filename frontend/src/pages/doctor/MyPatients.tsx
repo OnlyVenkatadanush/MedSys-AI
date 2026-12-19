@@ -74,7 +74,7 @@ export const MyPatients: React.FC = () => {
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-stone" />
             <input
               type="text"
-              placeholder="Search patients by name or ID (e.g. John, pat_01)..."
+              placeholder="Search patients by name or ID ..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               className="w-full vs-card py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-stone/60 outline-none focus:border-teal-deep"

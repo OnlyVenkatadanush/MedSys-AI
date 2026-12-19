@@ -306,7 +306,7 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
           }}
           className={[
             "inline-flex items-center gap-1.5 font-mono text-xs text-ink/80 transition-colors hover:text-ink py-1 px-2 rounded-lg hover:bg-white/5 min-w-0 max-w-full shrink",
-            isSwitching ? "text-amber-300 font-medium" : "",
+            isSwitching ? "text-amber font-medium" : "",
           ].join(" ")}
           title="Click to change MedGemma model specialty"
         >
@@ -314,17 +314,17 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
             className={[
               "h-2 w-2 rounded-full shrink-0 transition-colors",
               isSwitching
-                ? "animate-ping bg-amber-500"
+                ? "animate-ping bg-amber"
                 : status?.reachable !== false
-                ? "bg-emerald-500"
-                : "bg-red-500",
+                ? "bg-teal-deep"
+                : "bg-clay-alert",
             ].join(" ")}
           />
 
           <span className="truncate min-w-0 max-w-[130px] sm:max-w-[200px] md:max-w-[280px] lg:max-w-[340px]">
             {isSwitching ? (
-              <span className="flex items-center gap-1.5 font-medium text-amber-300">
-                <Loader2 className="h-3 w-3 animate-spin text-amber-300 shrink-0" />
+              <span className="flex items-center gap-1.5 font-medium text-amber">
+                <Loader2 className="h-3 w-3 animate-spin text-amber shrink-0" />
                 <span className="truncate">Switching ({secondsRemaining}s)</span>
               </span>
             ) : (
@@ -504,20 +504,20 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
                   <Terminal className="h-3.5 w-3.5" /> Ollama Runtime Log Output
                 </span>
                 {!isDone && (
-                  <span className="flex items-center gap-1 text-[11px] text-amber-300 font-mono">
+                  <span className="flex items-center gap-1 text-[11px] text-amber font-mono">
                     <Loader2 className="h-3 w-3 animate-spin" /> Reloading model…
                   </span>
                 )}
               </div>
 
-              <div className="h-36 overflow-y-auto rounded-xl bg-black/60 p-3.5 font-mono text-[11px] text-emerald-400 space-y-1.5 shadow-inner">
+              <div className="h-36 overflow-y-auto rounded-xl bg-black/60 p-3.5 font-mono text-[11px] text-teal-deep space-y-1.5 shadow-inner">
                 {logs.map((log, idx) => (
                   <p key={idx} className="leading-relaxed opacity-90">
                     {log}
                   </p>
                 ))}
                 {!isDone && (
-                  <p className="animate-pulse text-amber-400">
+                  <p className="animate-pulse text-amber">
                     &gt; Executing weight memory transfer...
                   </p>
                 )}

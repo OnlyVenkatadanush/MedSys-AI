@@ -54,7 +54,7 @@ export function SessionList({
           className={[
             "relative flex-1 truncate rounded-xl border py-2.5 pl-4 pr-9 text-left text-[13px] transition-all duration-150",
             isActive
-              ? "border-teal-deep/30 bg-gradient-to-r from-teal-deep/15 to-pulse-cyan/5 font-semibold text-ink shadow-[0_0_28px_-14px_rgb(52_245_197/0.8)]"
+              ? "border-teal-deep/30 bg-gradient-to-r from-teal-deep/15 to-pulse-cyan/5 font-semibold text-ink shadow-[0_0_28px_-14px_rgb(139_92_246/0.8)]"
               : "border-transparent text-ink/75 hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >

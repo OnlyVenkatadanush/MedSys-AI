@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { fetchPatientMedications, logMedicationDose } from "@/services/clinicalService";
+import { SharedRecordsPanel } from "@/components/SharedRecordsPanel";
 import type { MedicationLogRecord, MedicationSchedule } from "@/types";
 
 export const MedicationTracker: React.FC = () => {
@@ -77,7 +78,7 @@ export const MedicationTracker: React.FC = () => {
                       onClick={() => handleLog(med, "taken")}
                       className="flex-1 rounded-lg bg-gradient-to-r from-teal-deep to-pulse-cyan py-2 text-xs font-medium text-on-accent hover:opacity-90 transition-opacity"
                     >
-                      ✓ Confirm Taken
+                      Confirm Taken
                     </button>
                     <button
                       onClick={() => handleLog(med, "skipped")}
@@ -122,6 +123,10 @@ export const MedicationTracker: React.FC = () => {
           </div>
         </div>
       )}
+
+      <div className="px-5 sm:px-8">
+        <SharedRecordsPanel patientId="me" role="patient" />
+      </div>
     </div>
   );
 };

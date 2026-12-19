@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { SharedRecordsPanel } from "@/components/SharedRecordsPanel";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -48,7 +49,7 @@ export const PatientWorkspace: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  const patientId = id || "pat_01";
+  const patientId = id || "";
   const activeTab = searchParams.get("tab") || "overview";
   const navigate = useNavigate();
 
@@ -176,20 +177,22 @@ export const PatientWorkspace: React.FC = () => {
               className="flex items-center gap-2 rounded-full border border-hairline bg-surface-card px-4 py-2 text-xs font-mono font-semibold text-ink hover:border-teal-deep hover:bg-teal-deep/5 transition-all shadow-xs"
             >
               <Sparkles className="h-4 w-4 text-teal-deep" />
-              <span>🤖 Custom History Summary</span>
+              <span>Custom History Summary</span>
             </button>
             <button
               onClick={() => navigate(`/doctor/patient/${patientId}/consult`)}
               className="flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2 text-xs font-mono font-bold text-on-accent hover:opacity-90 transition-opacity shadow-md"
             >
               <Zap className="h-4 w-4 text-clay-alert" />
-              <span>⚡ Start Consultation Session</span>
+              <span>Start Consultation Session</span>
             </button>
           </div>
         }
       />
 
       <div className="px-5 sm:px-8 space-y-6">
+        {patientId && <SharedRecordsPanel patientId={patientId} role="doctor" />}
+
         {/* WHAT'S NEW DELTA BANNER */}
         {whatsNew && ((whatsNew.events_since_last_visit && whatsNew.events_since_last_visit.length > 0) || (whatsNew.relevant_changes && whatsNew.relevant_changes.length > 0)) && (
           <div className="rounded-2xl border border-teal-deep/30 bg-teal-deep/5 p-4 shadow-xs flex items-center justify-between gap-4">
@@ -197,7 +200,7 @@ export const PatientWorkspace: React.FC = () => {
               <Sparkles className="h-5 w-5 text-teal-deep shrink-0" />
               <div>
                 <span className="font-mono text-xs font-bold text-teal-deep uppercase tracking-wider block">
-                  ⚡ WHAT'S NEW SINCE LAST VISIT
+                  WHAT'S NEW SINCE LAST VISIT
                 </span>
                 <p className="text-xs text-ink font-medium">
                   {(whatsNew.events_since_last_visit || whatsNew.relevant_changes || []).join(" • ")}
@@ -271,8 +274,8 @@ export const PatientWorkspace: React.FC = () => {
 
               <div className="vs-card p-5 space-y-1">
                 <span className="font-mono text-[11px] text-stone uppercase tracking-wider block">Adherence Rate</span>
-                <p className="font-display text-2xl font-bold text-emerald-300">{overview?.adherence_rate || "86%"}</p>
-                <span className="font-mono text-[10px] text-emerald-300">Medication Compliance</span>
+                <p className="font-display text-2xl font-bold text-teal-deep">{overview?.adherence_rate || "86%"}</p>
+                <span className="font-mono text-[10px] text-teal-deep">Medication Compliance</span>
               </div>
             </div>
 
@@ -362,7 +365,7 @@ export const PatientWorkspace: React.FC = () => {
                 onClick={handleAnalyzeTimeline}
                 className="rounded-xl border border-hairline bg-bg-mist px-3.5 py-1.5 font-mono text-xs text-ink hover:bg-surface-card"
               >
-                🤖 Run AI Timeline Analysis
+                Run AI Timeline Analysis
               </button>
             </div>
 
@@ -399,7 +402,7 @@ export const PatientWorkspace: React.FC = () => {
                         className="flex items-center gap-1.5 rounded-lg border border-teal-deep/30 bg-teal-deep/10 px-3 py-1 text-xs font-mono font-bold text-teal-deep hover:bg-teal-deep hover:text-white transition-all shadow-2xs"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        <span>📄 Download Rx PDF</span>
+                        <span>Download Rx PDF</span>
                       </button>
                     )}
                   </div>
@@ -569,10 +572,10 @@ export const PatientWorkspace: React.FC = () => {
                   type="button"
                   onClick={handleGenerateCustomSummary}
                   disabled={generatingCustomSummary}
-                  className="flex items-center gap-2 rounded-xl bg-teal-deep text-on-accent px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-xs"
+                  className="flex items-center gap-2 rounded-xl bg-teal-deep text-on-accent px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-deep disabled:opacity-50 transition-colors shadow-xs"
                 >
                   <Sparkles className={`h-4 w-4 ${generatingCustomSummary ? "animate-spin" : ""}`} />
-                  <span>{generatingCustomSummary ? "Synthesizing AI Summary..." : "⚡ Generate AI Summary"}</span>
+                  <span>{generatingCustomSummary ? "Synthesizing AI Summary..." : "Generate AI Summary"}</span>
                 </button>
               </div>
             </div>
@@ -581,7 +584,7 @@ export const PatientWorkspace: React.FC = () => {
             {customSummaryResult && (
               <div className="space-y-3 pt-2 border-t border-hairline">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-teal-deep">✓ AI Clinical Summary ({customSummaryResult.filter_label})</span>
+                  <span className="font-bold text-teal-deep">AI Clinical Summary ({customSummaryResult.filter_label})</span>
                   <span className="text-stone">Found {customSummaryResult.consultations_count} consultations, {customSummaryResult.prescriptions_count} Rx</span>
                 </div>
                 <div className="rounded-xl border border-hairline bg-bg-mist p-4 text-xs font-sans text-ink leading-relaxed max-h-64 overflow-y-auto">

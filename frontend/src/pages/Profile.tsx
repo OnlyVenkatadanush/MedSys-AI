@@ -154,7 +154,20 @@ export default function Profile() {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <div className="space-y-6 px-5 pt-12 sm:px-8" aria-busy="true" aria-label="Loading profile">
+        <div className="h-4 w-40 animate-pulse rounded bg-white/10" />
+        <div className="h-14 w-96 max-w-full animate-pulse rounded-xl bg-white/10" />
+        <div className="h-44 animate-pulse rounded-3xl bg-white/[0.06]" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/[0.06]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (editing) {
     return (
@@ -277,10 +290,10 @@ export default function Profile() {
 
         {/* VITAL TILES */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatTile icon={CalendarDays} label="Age" value={dash(profile.age)} unit="yrs" accent="#34f5c5" />
-          <StatTile icon={Scale} label="Weight" value={dash(profile.weightKg)} unit="kg" accent="#38bdf8" />
-          <StatTile icon={Ruler} label="Height" value={dash(profile.heightCm)} unit="cm" accent="#818cf8" />
-          <StatTile icon={Droplets} label="Blood" value={profile.bloodGroup || "—"} accent="#ff6b5e" />
+          <StatTile icon={CalendarDays} label="Age" value={dash(profile.age)} unit="yrs" accent="#8b5cf6" />
+          <StatTile icon={Scale} label="Weight" value={dash(profile.weightKg)} unit="kg" accent="#8b5cf6" />
+          <StatTile icon={Ruler} label="Height" value={dash(profile.heightCm)} unit="cm" accent="#8b5cf6" />
+          <StatTile icon={Droplets} label="Blood" value={profile.bloodGroup || "—"} accent="#ff6b81" />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -304,7 +317,7 @@ export default function Profile() {
                       key={idx}
                       className="inline-flex items-center gap-2 rounded-full border border-teal-deep/25 bg-teal-deep/[0.07] px-3.5 py-1.5 text-[13px] font-medium text-ink transition-all hover:border-teal-deep/60 hover:bg-teal-deep/15"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#34f5c5]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#8b5cf6]" />
                       {condition}
                     </span>
                   ))}
@@ -336,7 +349,7 @@ export default function Profile() {
                         <button
                           type="button"
                           onClick={() => setShowCallModal(true)}
-                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-clay-alert px-4 py-2 text-xs font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b5e] transition-transform hover:-translate-y-0.5 active:scale-95"
+                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-clay-alert px-4 py-2 text-xs font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b81] transition-transform hover:-translate-y-0.5 active:scale-95"
                         >
                           <PhoneCall className="h-3.5 w-3.5" strokeWidth={2.3} />
                           Call SOS
@@ -388,7 +401,7 @@ export default function Profile() {
       {/* CONFIRM EMERGENCY CALL */}
       {showCallModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="vs-card w-full max-w-sm !border-clay-alert/40 !bg-surface-card p-6 shadow-[0_0_80px_-20px_#ff6b5e]">
+          <div className="vs-card w-full max-w-sm !border-clay-alert/40 !bg-surface-card p-6 shadow-[0_0_80px_-20px_#ff6b81]">
             <div className="mb-3 flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-clay-alert/15 text-clay-alert">
                 <TriangleAlert className="h-5 w-5" strokeWidth={2} />
@@ -407,7 +420,7 @@ export default function Profile() {
               <a
                 href={`tel:${contact?.phone || ""}`}
                 onClick={() => setShowCallModal(false)}
-                className="inline-flex items-center gap-2 rounded-full bg-clay-alert px-5 py-2.5 text-[13px] font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b5e] transition-transform hover:-translate-y-0.5 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-clay-alert px-5 py-2.5 text-[13px] font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b81] transition-transform hover:-translate-y-0.5 active:scale-95"
               >
                 <PhoneCall className="h-4 w-4" strokeWidth={2.3} />
                 Confirm &amp; call

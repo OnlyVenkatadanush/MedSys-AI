@@ -52,24 +52,24 @@ interface LaidOutNode {
 export function getCategoryColor(category?: string) {
   const cat = (category || "").toLowerCase();
   if (cat.includes("neuro") || cat.includes("cognit") || cat.includes("vestib")) {
-    return { fill: "#818cf8", stroke: "#a5b4fc", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-300", label: "Neurological" };
+    return { fill: "#8b5cf6", stroke: "#8b5cf6", badgeBg: "bg-teal-deep/15", badgeText: "text-teal-deep", label: "Neurological" };
   }
   if (cat.includes("cardio") || cat.includes("heart") || cat.includes("vascular")) {
-    return { fill: "#fb7185", stroke: "#fda4af", badgeBg: "bg-rose-500/15", badgeText: "text-rose-300", label: "Cardiovascular" };
+    return { fill: "#ff6b81", stroke: "#ff6b81", badgeBg: "bg-clay-alert/15", badgeText: "text-clay-alert", label: "Cardiovascular" };
   }
   if (cat.includes("respirat") || cat.includes("lung") || cat.includes("breath")) {
-    return { fill: "#2dd4bf", stroke: "#5eead4", badgeBg: "bg-teal-500/15", badgeText: "text-teal-300", label: "Respiratory" };
+    return { fill: "#8b5cf6", stroke: "#8b5cf6", badgeBg: "bg-teal-deep/15", badgeText: "text-teal-deep", label: "Respiratory" };
   }
   if (cat.includes("gastro") || cat.includes("stomach") || cat.includes("digest")) {
-    return { fill: "#34d399", stroke: "#6ee7b7", badgeBg: "bg-emerald-500/15", badgeText: "text-emerald-300", label: "Gastrointestinal" };
+    return { fill: "#8b5cf6", stroke: "#8b5cf6", badgeBg: "bg-teal-deep/15", badgeText: "text-teal-deep", label: "Gastrointestinal" };
   }
   if (cat.includes("muscul") || cat.includes("joint") || cat.includes("bone")) {
-    return { fill: "#fbbf24", stroke: "#fcd34d", badgeBg: "bg-amber-500/15", badgeText: "text-amber-300", label: "Musculoskeletal" };
+    return { fill: "#ffc66b", stroke: "#ffc66b", badgeBg: "bg-amber/15", badgeText: "text-amber", label: "Musculoskeletal" };
   }
   if (cat.includes("system") || cat.includes("endocrin") || cat.includes("fever") || cat.includes("sweat")) {
-    return { fill: "#a78bfa", stroke: "#c4b5fd", badgeBg: "bg-violet-500/15", badgeText: "text-violet-300", label: "Systemic" };
+    return { fill: "#8b5cf6", stroke: "#8b5cf6", badgeBg: "bg-teal-deep/15", badgeText: "text-teal-deep", label: "Systemic" };
   }
-  return { fill: "#34f5c5", stroke: "#99fbe3", badgeBg: "bg-teal-500/15", badgeText: "text-teal-300", label: "General" };
+  return { fill: "#8b5cf6", stroke: "#8b5cf6", badgeBg: "bg-teal-deep/15", badgeText: "text-teal-deep", label: "General" };
 }
 
 function layoutNodes(nodes: KnowledgeGraph["nodes"]): LaidOutNode[] {
@@ -216,7 +216,7 @@ export function KnowledgeGraphCard({
       ref={cardRef}
       className={[
         "vs-card !border p-6 sm:p-7 transition-colors",
-        hasSignal ? "border-clay-alert/40 bg-surface-card shadow-[0_0_50px_-20px_#ff6b5e]" : "border-hairline bg-surface-card",
+        hasSignal ? "border-clay-alert/40 bg-surface-card shadow-[0_0_50px_-20px_#ff6b81]" : "border-hairline bg-surface-card",
       ].join(" ")}
     >
       {/* Top Header & Zoom Controls */}
@@ -319,18 +319,18 @@ export function KnowledgeGraphCard({
           {/* Category Color Legend Bar */}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-stone">
             <span className="font-mono text-[10px] uppercase tracking-wider text-stone/80">Body Systems:</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-indigo-500" /> Neurological</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-500" /> Cardiovascular</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-teal-500" /> Respiratory</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Gastrointestinal</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Musculoskeletal</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-teal-deep" /> Neurological</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-clay-alert" /> Cardiovascular</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-teal-deep" /> Respiratory</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-teal-deep" /> Gastrointestinal</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber" /> Musculoskeletal</span>
           </div>
 
           {/* SVG Canvas Container */}
           <div className="relative mt-3 flex justify-center overflow-hidden rounded-xl border border-hairline bg-bg-canvas/50 p-2 sm:p-4">
             <svg
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-              className="h-auto w-full max-w-[1100px] transition-transform duration-200"
+              className="h-auto w-full transition-transform duration-200"
               style={{ transform: `scale(${zoomLevel})` }}
               role="img"
               aria-label="Symptom knowledge graph canvas"
@@ -362,7 +362,7 @@ export function KnowledgeGraphCard({
                 const isClickable = !selectedNodeId || isNodeActive;
 
                 const showLabel = isSelected || isHovered || (selectedNodeId && isNodeActive);
-                const strokeColor = isSelected || isHovered ? "#34f5c5" : isNodeActive ? "#38bdf8" : close ? "#ff6b5e" : "#5b6b8c";
+                const strokeColor = isSelected || isHovered ? "#8b5cf6" : isNodeActive ? "#8b5cf6" : close ? "#ff6b81" : "#6f6693";
                 const strokeWidth = isSelected || isHovered ? 3.0 : isNodeActive ? 2.5 : close ? 1.4 : 0.8;
 
                 // HIDE unconnected edges when a node is selected
@@ -417,8 +417,8 @@ export function KnowledgeGraphCard({
                           width={72}
                           height={18}
                           rx={9}
-                          fill={isSelected ? "#34f5c5" : "#17233a"}
-                          stroke={isSelected ? "#34f5c5" : "#2f4468"}
+                          fill={isSelected ? "#8b5cf6" : "#1b1240"}
+                          stroke={isSelected ? "#8b5cf6" : "#3a2d66"}
                           strokeWidth={1}
                           style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.12))" }}
                         />
@@ -427,7 +427,7 @@ export function KnowledgeGraphCard({
                           y={3}
                           textAnchor="middle"
                           className="font-mono text-[9.5px] font-semibold"
-                          fill={isSelected ? "#04251c" : close ? "#ff9d94" : "#e8eefc"}
+                          fill={isSelected ? "#1a0b2e" : close ? "#ff6b81" : "#f5f0ff"}
                         >
                           {`${edge.durationDays}d gap`}
                         </text>
@@ -511,7 +511,7 @@ export function KnowledgeGraphCard({
                       cy={node.y}
                       r={r}
                       fill={catColor.fill}
-                      stroke="#0a0f1a"
+                      stroke="#0b0719"
                       strokeWidth={2.5}
                       style={{ transition: "r 0.15s ease-out, fill 0.15s ease-out" }}
                     />
@@ -566,7 +566,7 @@ export function KnowledgeGraphCard({
                     {selectedNode.date}
                   </span>
                   {selectedNode.frequency && (
-                    <span className="rounded-full bg-amber-500/20 text-amber-300 px-2.5 py-0.5 font-mono text-[10px] font-semibold border border-amber-500/30">
+                    <span className="rounded-full bg-amber/20 text-amber px-2.5 py-0.5 font-mono text-[10px] font-semibold border border-amber/30">
                       Logged {selectedNode.frequency}x
                     </span>
                   )}

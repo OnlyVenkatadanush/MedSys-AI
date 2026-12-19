@@ -39,7 +39,7 @@ export const MultiPatientComparePage: React.FC = () => {
         <div className="rounded-2xl border border-teal-deep/30 bg-teal-deep/5 p-6 font-mono text-xs space-y-2">
           <div className="flex items-center gap-2 text-teal-deep font-bold">
             <Sparkles className="h-4 w-4" />
-            <span>🤖 AI Comparative Panel Summary:</span>
+            <span>AI Comparative Panel Summary:</span>
           </div>
           <p className="text-ink leading-relaxed font-sans font-medium">{data?.comparison_summary}</p>
         </div>

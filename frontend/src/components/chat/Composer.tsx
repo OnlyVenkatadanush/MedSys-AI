@@ -14,13 +14,13 @@ interface ComposerProps {
 }
 
 const ADAPTER_TAGS = [
-  { tag: "@radiology", label: "Radiology", icon: "🩻" },
-  { tag: "@dermatology", label: "Dermatology", icon: "✨" },
-  { tag: "@pathology", label: "Pathology", icon: "🔬" },
-  { tag: "@ophthalmology", label: "Ophthalmology", icon: "👁️" },
-  { tag: "@chest_xray", label: "Chest X-Ray", icon: "🫁" },
-  { tag: "@cardiology", label: "Cardiology", icon: "❤️" },
-  { tag: "@clinical_reasoning", label: "Reasoning", icon: "🧠" },
+  { tag: "@radiology", label: "Radiology" },
+  { tag: "@dermatology", label: "Dermatology" },
+  { tag: "@pathology", label: "Pathology" },
+  { tag: "@ophthalmology", label: "Ophthalmology" },
+  { tag: "@chest_xray", label: "Chest X-Ray" },
+  { tag: "@cardiology", label: "Cardiology" },
+  { tag: "@clinical_reasoning", label: "Reasoning" },
 ];
 
 export function Composer({
@@ -148,7 +148,7 @@ export function Composer({
       )}
 
       {/* Floating Pill Input Bar */}
-      <div className="flex items-center gap-2 rounded-[28px] border border-hairline bg-surface-card/80 px-3 py-2 shadow-[0_24px_60px_-24px_rgb(0,0,0,0.9)] backdrop-blur-xl transition-all focus-within:border-teal-deep/60 focus-within:shadow-[0_0_0_4px_rgb(52_245_197/0.10),0_24px_60px_-24px_rgb(0,0,0,0.9)]">
+      <div className="flex items-center gap-2 rounded-[28px] border border-hairline bg-surface-card/80 px-3 py-2 shadow-[0_24px_60px_-24px_rgb(0,0,0,0.9)] backdrop-blur-xl transition-all focus-within:border-teal-deep/60 focus-within:shadow-[0_0_0_4px_rgb(139_92_246/0.10),0_24px_60px_-24px_rgb(0,0,0,0.9)]">
         <input
           type="file"
           accept="image/*"
@@ -191,7 +191,7 @@ export function Composer({
           className={[
             "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all cursor-pointer",
             deepSearch
-              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent border-transparent shadow-[0_6px_18px_-6px_rgb(52_245_197/0.7)]"
+              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent border-transparent shadow-[0_6px_18px_-6px_rgb(139_92_246/0.7)]"
               : "bg-white/[0.03] text-stone border-hairline hover:border-stone hover:text-ink",
           ].join(" ")}
         >
@@ -246,7 +246,7 @@ export function Composer({
           className={[
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50",
             recording
-              ? "animate-pulse bg-clay-alert text-on-accent shadow-[0_0_20px_-2px_#ff6b5e]"
+              ? "animate-pulse bg-clay-alert text-on-accent shadow-[0_0_20px_-2px_#ff6b81]"
               : "text-stone hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >
@@ -263,7 +263,7 @@ export function Composer({
         <button
           type="submit"
           disabled={(!value.trim() && !attachedImage) || disabled}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-deep to-pulse-cyan text-on-accent shadow-[0_8px_24px_-6px_rgb(52_245_197/0.7)] transition-all hover:scale-105 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-deep to-pulse-cyan text-on-accent shadow-[0_8px_24px_-6px_rgb(139_92_246/0.7)] transition-all hover:scale-105 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
           aria-label="Send message"
         >
           <ArrowUp className="h-4 w-4" strokeWidth={2.2} />

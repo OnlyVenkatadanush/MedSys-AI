@@ -27,7 +27,7 @@ export function MessageBubble({
         className="flex min-w-0 max-w-full justify-end"
       >
         <div className="max-w-[88%] min-w-0 sm:max-w-[78%]">
-          <div className="rounded-[22px] rounded-br-md bg-gradient-to-br from-teal-deep to-pulse-cyan px-4 py-3 shadow-[0_10px_30px_-12px_rgb(52_245_197/0.55)]">
+          <div className="rounded-[22px] rounded-br-md bg-gradient-to-br from-teal-deep to-pulse-cyan px-4 py-3 shadow-[0_10px_30px_-12px_rgb(139_92_246/0.55)]">
             <p className="whitespace-pre-wrap break-words text-[14px] font-medium leading-relaxed text-on-accent">
               {message.content || message.message || ""}
             </p>
@@ -50,7 +50,7 @@ export function MessageBubble({
       <span
         className={[
           "mt-0.5 h-8 w-8 shrink-0",
-          red ? "inline-flex items-center justify-center rounded-full bg-clay-alert text-on-accent shadow-[0_0_30px_-4px_#ff6b5e]" : "vs-orb",
+          red ? "inline-flex items-center justify-center rounded-full bg-clay-alert text-on-accent shadow-[0_0_30px_-4px_#ff6b81]" : "vs-orb",
         ].join(" ")}
       >
         {red ? <Siren className="h-4 w-4 animate-pulse" strokeWidth={2.2} /> : <Sparkles className="h-4 w-4" strokeWidth={2} />}
@@ -61,7 +61,7 @@ export function MessageBubble({
           className={[
             "min-w-0 max-w-full overflow-hidden rounded-[22px] rounded-tl-md px-5 py-4 text-[14px] leading-relaxed text-ink",
             red
-              ? "border border-clay-alert/60 bg-clay-alert/10 shadow-[0_0_60px_-18px_#ff6b5e]"
+              ? "border border-clay-alert/60 bg-clay-alert/10 shadow-[0_0_60px_-18px_#ff6b81]"
               : "vs-card !rounded-[22px] !rounded-tl-md",
           ].join(" ")}
         >
@@ -89,7 +89,7 @@ export function MessageBubble({
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
                   href="tel:911"
-                  className="inline-flex items-center gap-2 rounded-full bg-clay-alert px-4 py-2.5 text-xs font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b5e] transition-transform hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-clay-alert px-4 py-2.5 text-xs font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b81] transition-transform hover:-translate-y-0.5"
                 >
                   <Phone className="h-3.5 w-3.5" strokeWidth={2.4} />
                   Call emergency (911 / 112)

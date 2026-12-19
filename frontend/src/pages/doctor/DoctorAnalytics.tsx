@@ -50,9 +50,9 @@ export const DoctorAnalyticsPage: React.FC = () => {
   const riskDistribution = useMemo(() => {
     if (data) return data.patient_risk_distribution || [];
     return [
-      { label: "Stable Condition", count: 7, percentage: 58.3, color: "#0d9488" },
-      { label: "Requires Attention", count: 3, percentage: 25.0, color: "#f59e0b" },
-      { label: "Critical / High Risk", count: 2, percentage: 16.7, color: "#ef4444" },
+      { label: "Stable Condition", count: 7, percentage: 58.3, color: "#8b5cf6" },
+      { label: "Requires Attention", count: 3, percentage: 25.0, color: "#ffc66b" },
+      { label: "Critical / High Risk", count: 2, percentage: 16.7, color: "#ff6b81" },
     ];
   }, [data]);
 
@@ -70,9 +70,9 @@ export const DoctorAnalyticsPage: React.FC = () => {
   const adherenceBreakdown = useMemo(() => {
     if (data) return data.adherence_breakdown || [];
     return [
-      { category: "High Adherence (>85%)", count: 7, percentage: 58.3, color: "#10b981" },
-      { category: "Moderate Adherence (70-85%)", count: 3, percentage: 25.0, color: "#3b82f6" },
-      { category: "Low Adherence (<70%)", count: 2, percentage: 16.7, color: "#f59e0b" },
+      { category: "High Adherence (>85%)", count: 7, percentage: 58.3, color: "#8b5cf6" },
+      { category: "Moderate Adherence (70-85%)", count: 3, percentage: 25.0, color: "#8b5cf6" },
+      { category: "Low Adherence (<70%)", count: 2, percentage: 16.7, color: "#ffc66b" },
     ];
   }, [data]);
 
@@ -185,10 +185,10 @@ export const DoctorAnalyticsPage: React.FC = () => {
             whileHover={{ y: -2 }}
             className="relative overflow-hidden vs-card p-5 shadow-xs"
           >
-            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-sky-500/10 blur-xl pointer-events-none" />
+            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-teal-deep/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
               <span className="font-mono text-[11px] uppercase tracking-wider text-stone">Consultations (7 Days)</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-300 dark:text-sky-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-deep/10 text-teal-deep dark:text-teal-deep">
                 <Activity className="h-4 w-4" />
               </div>
             </div>
@@ -196,28 +196,28 @@ export const DoctorAnalyticsPage: React.FC = () => {
               {data ? data.consultations_this_week : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-sky-300 font-semibold">This Week</span>
+              <span className="font-mono text-[11px] text-teal-deep font-semibold">This Week</span>
               <span className="text-[11px] text-stone">Completed</span>
             </div>
           </motion.div>
 
           <motion.div
             whileHover={{ y: -2 }}
-            className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-surface-card p-5 shadow-xs"
+            className="relative overflow-hidden rounded-2xl border border-amber/20 bg-surface-card p-5 shadow-xs"
           >
-            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-amber-500/10 blur-xl pointer-events-none" />
+            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-amber/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-amber-300 dark:text-amber-400">Pending Lab Reviews</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-300 dark:text-amber-400">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-amber dark:text-amber">Pending Lab Reviews</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber/10 text-amber dark:text-amber">
                 <Clock className="h-4 w-4" />
               </div>
             </div>
-            <p className="font-display text-3xl font-bold tracking-tight text-amber-300 dark:text-amber-400">
+            <p className="font-display text-3xl font-bold tracking-tight text-amber dark:text-amber">
               {data ? data.pending_lab_reviews : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-amber-300 dark:text-amber-400 font-semibold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping" />
+              <span className="font-mono text-[11px] text-amber dark:text-amber font-semibold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber animate-ping" />
                 Sign-off Needed
               </span>
               <span className="text-[11px] text-stone">Action Required</span>
@@ -228,18 +228,18 @@ export const DoctorAnalyticsPage: React.FC = () => {
             whileHover={{ y: -2 }}
             className="relative overflow-hidden rounded-2xl border border-teal-deep/20 bg-surface-card p-5 shadow-xs"
           >
-            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/10 blur-xl pointer-events-none" />
+            <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-teal-deep/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
               <span className="font-mono text-[11px] uppercase tracking-wider text-stone">Overall Panel Adherence</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300 dark:text-emerald-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-deep/10 text-teal-deep dark:text-teal-deep">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             </div>
-            <p className="font-display text-3xl font-bold tracking-tight text-emerald-300 dark:text-emerald-400">
+            <p className="font-display text-3xl font-bold tracking-tight text-teal-deep dark:text-teal-deep">
               {data ? data.overall_adherence_rate : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-emerald-300 dark:text-emerald-400 font-semibold">High Compliance</span>
+              <span className="font-mono text-[11px] text-teal-deep dark:text-teal-deep font-semibold">High Compliance</span>
               <span className="text-[11px] text-stone">Rx Verified</span>
             </div>
           </motion.div>
@@ -383,7 +383,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
                           transition={{ duration: 0.5, delay: idx * 0.05 }}
                           className={`w-full rounded-t-xl transition-all ${
                             isPeak
-                              ? "bg-gradient-to-t from-teal-deep to-teal-400 shadow-sm"
+                              ? "bg-gradient-to-t from-teal-deep to-teal-deep shadow-sm"
                               : "bg-teal-deep/75 group-hover:bg-teal-deep"
                           }`}
                         />
@@ -439,7 +439,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
                       initial={{ width: 0 }}
                       animate={{ width: `${cond.percentage}%` }}
                       transition={{ duration: 0.6, delay: idx * 0.1 }}
-                      className="h-full rounded-full bg-gradient-to-r from-teal-deep via-teal-500 to-emerald-400"
+                      className="h-full rounded-full bg-gradient-to-r from-teal-deep via-teal-deep to-teal-deep"
                     />
                   </div>
                 </div>

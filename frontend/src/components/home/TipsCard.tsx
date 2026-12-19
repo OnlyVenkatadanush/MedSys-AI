@@ -15,7 +15,7 @@ export function TipsCard({ tip, heading = "Today's tip", icon: Icon = Sparkle, i
       className="vs-card flex flex-col p-6 sm:p-7"
     >
       <div className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-teal-deep drop-shadow-[0_0_8px_rgb(52_245_197/0.7)]" strokeWidth={1.75} />
+        <Icon className="h-4 w-4 text-teal-deep drop-shadow-[0_0_8px_rgb(139_92_246/0.7)]" strokeWidth={1.75} />
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
           {heading}
         </p>

@@ -10,12 +10,13 @@ Implements two-way Patient-Doctor Appointment Lifecycle:
 from datetime import datetime, timezone
 import uuid
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.db import get_doctor_db, get_patient_db
 from app.models_v2 import AppointmentCreateIn, AppointmentRecord
 from app.services.audit_service import log_audit_event
+from app.services import email_service
 from app.services.clerk_auth import AuthenticatedUser, get_current_user, require_role
 
 router = APIRouter(prefix="/api/appointments", tags=["appointments"])
@@ -52,8 +53,8 @@ DEFAULT_DAILY_SLOTS = [
 
 @router.get("/availability", response_model=DoctorAvailabilityOut)
 async def get_doctor_availability(
-    doctor_id: str = Query("doc_01"),
-    date: str = Query("2026-09-05"),
+    doctor_id: str = Query(...),
+    date: str = Query(...),
     user: AuthenticatedUser = Depends(get_current_user),
 ):
     """Returns Doctor's available and booked time slots for a given date so patient can select an available slot."""
@@ -61,7 +62,7 @@ async def get_doctor_availability(
 
     # Get doctor name
     doc_row = get_doctor_db().doctors.find_one({"id": doctor_id}, {"_id": 0})
-    doc_name = doc_row["name"] if doc_row else "Dr. Sarah Smith, MD"
+    doc_name = doc_row["name"] if doc_row else "Doctor"
 
     # Query existing appointments for this doctor on this date
     appts = list(db.appointments.find(
@@ -96,16 +97,29 @@ async def get_doctor_availability(
     )
 
 
+async def _notify_doctor(*, appt_id: str, patient_email: str, **kw) -> None:
+    status = await email_service.send_appointment_request_email(patient_email=patient_email, **kw)
+    try:
+        get_patient_db().appointments.update_one({"id": appt_id}, {"$set": {"email_status": status}})
+    except Exception as exc:
+        print(f"[email] could not record status for {appt_id}: {exc}")
+    if status.startswith("failed"):
+        print(f"[email] appointment {appt_id}: {status}")
+
+
 @router.post("/request", response_model=AppointmentRecord)
 async def request_appointment(
     payload: AppointmentCreateIn,
+    background: BackgroundTasks,
     user: AuthenticatedUser = Depends(get_current_user),
 ):
     """Patient Endpoint: Submits an appointment request to the doctor."""
     db = get_patient_db()
 
-    patient_id = user.user_id if user.role == "patient" else "pat_01"
-    doctor_id = payload.doctor_id or "doc_01"
+    if user.role != "patient":
+        raise HTTPException(status_code=403, detail="Only patients can request appointments")
+    patient_id = user.user_id
+    doctor_id = payload.doctor_id
 
     # Fetch Patient Name
     p_row = db.patients.find_one({"id": patient_id}, {"_id": 0})
@@ -113,7 +127,9 @@ async def request_appointment(
 
     # Fetch Doctor Name
     d_row = get_doctor_db().doctors.find_one({"id": doctor_id}, {"_id": 0})
-    doctor_name = d_row["name"] if d_row else "Dr. Sarah Smith, MD"
+    if not d_row:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    doctor_name = d_row["name"]
 
     appt_id = f"apt_{uuid.uuid4().hex[:10]}"
     now = datetime.now(timezone.utc).isoformat()
@@ -140,6 +156,22 @@ async def request_appointment(
         details=f"Patient requested appointment with {doctor_name} for {payload.appointment_date}",
     )
 
+    # Email the doctor (Gmail API) without delaying the response.
+    email_status = "queued" if email_service.is_configured() else "not_configured"
+    db.appointments.update_one({"id": appt_id}, {"$set": {"email_status": email_status}})
+    if email_status == "queued":
+        background.add_task(
+            _notify_doctor,
+            appt_id=appt_id,
+            doctor_email=d_row.get("email") or "",
+            doctor_name=doctor_name,
+            patient_name=patient_name,
+            patient_email=(p_row or {}).get("email") or user.email,
+            when=payload.appointment_date,
+            reason=payload.reason,
+            notes=payload.notes or "",
+        )
+
     return AppointmentRecord(
         id=appt_id,
         patient_id=patient_id,
@@ -151,6 +183,7 @@ async def request_appointment(
         status="requested",
         notes=payload.notes or "",
         created_at=now,
+        email_status=email_status,
     )
 
 
@@ -161,35 +194,6 @@ async def list_doctor_appointments(
 ):
     """Doctor Endpoint: Lists incoming appointment requests & scheduled appointments for approval."""
     db = get_patient_db()
-
-    if db.appointments.count_documents({"doctor_id": user.user_id}) == 0:
-        now = datetime.now(timezone.utc).isoformat()
-        db.appointments.insert_many([
-            {
-                "id": f"apt_{uuid.uuid4().hex[:10]}",
-                "patient_id": "pat_01",
-                "doctor_id": user.user_id,
-                "patient_name": "John Doe",
-                "doctor_name": user.full_name,
-                "appointment_date": "2026-09-05T10:00:00Z",
-                "reason": "Blood Pressure Routine Follow-up & Medication Renewal",
-                "status": "requested",
-                "notes": "Patient requested morning slot.",
-                "created_at": now,
-            },
-            {
-                "id": f"apt_{uuid.uuid4().hex[:10]}",
-                "patient_id": "pat_02",
-                "doctor_id": user.user_id,
-                "patient_name": "Emma Watson",
-                "doctor_name": user.full_name,
-                "appointment_date": "2026-09-06T14:30:00Z",
-                "reason": "Asthma Symptom Evaluation & Inhaler Review",
-                "status": "confirmed",
-                "notes": "Confirmed by clinician.",
-                "created_at": now,
-            },
-        ])
 
     query = {"doctor_id": user.user_id}
     if status_filter:
@@ -209,6 +213,7 @@ async def list_doctor_appointments(
             status=r.get("status", "requested"),
             notes=r.get("notes") or "",
             created_at=r.get("created_at", ""),
+            email_status=r.get("email_status"),
         )
         for r in rows
     ]
@@ -221,22 +226,9 @@ async def list_patient_appointments(
     """Patient Endpoint: Lists all appointment requests & confirmed bookings for current patient."""
     db = get_patient_db()
 
-    patient_id = user.user_id if user.role == "patient" else "pat_01"
-
-    if db.appointments.count_documents({"patient_id": patient_id}) == 0:
-        now = datetime.now(timezone.utc).isoformat()
-        db.appointments.insert_one({
-            "id": f"apt_{uuid.uuid4().hex[:10]}",
-            "patient_id": patient_id,
-            "doctor_id": "doc_01",
-            "patient_name": user.full_name or "Patient",
-            "doctor_name": "Dr. Sarah Smith",
-            "appointment_date": "2026-09-05T10:00:00Z",
-            "reason": "Routine Follow-up & Blood Pressure Check",
-            "status": "requested",
-            "notes": "Awaiting doctor confirmation.",
-            "created_at": now,
-        })
+    if user.role != "patient":
+        raise HTTPException(status_code=403, detail="Patient access only")
+    patient_id = user.user_id
 
     rows = list(db.appointments.find({"patient_id": patient_id}, {"_id": 0}).sort("created_at", -1))
 
@@ -246,12 +238,13 @@ async def list_patient_appointments(
             patient_id=r["patient_id"],
             doctor_id=r["doctor_id"],
             patient_name=r.get("patient_name") or user.full_name,
-            doctor_name=r.get("doctor_name") or "Dr. Sarah Smith",
+            doctor_name=r.get("doctor_name") or "Doctor",
             appointment_date=r.get("appointment_date") or r.get("date_time", ""),
             reason=r.get("reason") or "Clinical Consultation",
             status=r.get("status", "requested"),
             notes=r.get("notes") or "",
             created_at=r.get("created_at", ""),
+            email_status=r.get("email_status"),
         )
         for r in rows
     ]
@@ -329,7 +322,9 @@ async def get_patient_latest_appointment_update(
 ):
     """Returns the most recent appointment status update and any unread alerts for the patient."""
     db = get_patient_db()
-    patient_id = user.user_id if user.role == "patient" else "pat_01"
+    if user.role != "patient":
+        raise HTTPException(status_code=403, detail="Patient access only")
+    patient_id = user.user_id
 
     latest_appt = db.appointments.find_one(
         {"patient_id": patient_id},

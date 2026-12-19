@@ -216,7 +216,15 @@ async def get_current_user(
         # exists via /api/auth/register-doctor, so this is the one place
         # that gate is actually enforced.
         doctor_record = _find_by_clerk_id("doctor", clerk_id)
-        if doctor_record:
+        patient_record = _find_by_clerk_id("patient", clerk_id)
+        # An account may hold both records. The client's X-User-Role only chooses
+        # BETWEEN records that really exist (each created through its own
+        # registration) — it can never grant a role the account doesn't have.
+        if doctor_record and patient_record:
+            use_doctor = x_user_role == "doctor"
+        else:
+            use_doctor = doctor_record is not None
+        if doctor_record and use_doctor:
             return AuthenticatedUser(
                 user_id=doctor_record["id"],
                 clerk_id=clerk_id,
@@ -224,7 +232,6 @@ async def get_current_user(
                 full_name=doctor_record.get("name") or "",
                 role="doctor",
             )
-        patient_record = _find_by_clerk_id("patient", clerk_id)
         if patient_record:
             return AuthenticatedUser(
                 user_id=patient_record["id"],

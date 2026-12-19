@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth, useClerk } from "@clerk/clerk-react";
-import { AlertTriangle, LogOut } from "lucide-react";
+import { AlertTriangle, LogOut, Stethoscope, User } from "lucide-react";
 import { NavShell } from "@/components/layout/NavShell";
 import { ProfileSetup } from "@/pages/auth/ProfileSetup";
 import {
@@ -12,20 +12,14 @@ import {
   setDemoAuthenticated,
 } from "@/services/client";
 
-interface RoleMismatch {
-  actualRole: "doctor" | "patient";
-  intendedRole: "doctor" | "patient";
-  email: string;
-}
+type Role = "doctor" | "patient";
 
 const DOCTOR_HOME = "/doctor/dashboard";
 const PATIENT_HOME = "/home";
+const homeFor = (r: Role) => (r === "doctor" ? DOCTOR_HOME : PATIENT_HOME);
 
-// Routes in App.tsx that only make sense for one role, despite some (Home,
-// PatientChat, MyData) sitting under the "Shared Tools" route group with no
-// role guard of their own — e.g. /chat always renders Chat in patient mode
-// (see PatientChat.tsx), so a doctor landing there sees the wrong copilot
-// entirely, not just wrong nav chrome.
+// Routes that only make sense for one role (Home, Chat and MyData sit in the
+// shared route group with no guard of their own).
 function isPatientOnlyPath(pathname: string): boolean {
   return (
     pathname === "/home" ||
@@ -40,42 +34,48 @@ function isDoctorOnlyPath(pathname: string): boolean {
   return pathname.startsWith("/doctor/");
 }
 
+/** Remembers, for this browser tab only, which portal a dual-role account chose. */
+const PORTAL_KEY = "medsys_portal_choice";
+function chosenPortal(): Role | null {
+  try {
+    const v = sessionStorage.getItem(PORTAL_KEY);
+    return v === "doctor" || v === "patient" ? v : null;
+  } catch {
+    return null;
+  }
+}
+function rememberPortal(role: Role) {
+  try {
+    sessionStorage.setItem(PORTAL_KEY, role);
+    localStorage.setItem("medsys_role", role);
+  } catch {}
+}
+
 /**
- * Renders the application shell — but only for an actually-authenticated
- * visitor: either a real signed-in Clerk session, or someone who explicitly
- * submitted the Demo Credentials form (see RoleLoginPage). Anyone else gets
- * redirected to /select-role instead of silently seeing the app — merely
- * clicking a role card on /select-role does NOT count, since that happens
- * before any real sign-in step.
+ * The application shell, only for an authenticated visitor (a real Clerk
+ * session). There is exactly one sign-in screen and no role is chosen before
+ * it. After sign-in, GET /api/auth/me reports which profiles the account has:
  *
- * For a real Clerk session, also checks whether this account has a linked
- * doctor/patient record yet (GET /api/auth/me). A brand-new sign-up has
- * none, so ProfileSetup is shown instead of the normal app until
- * registration completes.
+ *  - none        -> ProfileSetup asks "doctor or patient?" once and registers it
+ *  - exactly one -> straight into that portal, no questions
+ *  - both        -> asked which portal to open (once per browser tab)
  *
- * The one MedSys account can only ever be doctor XOR patient — a Clerk
- * identity is resolved to whichever collection actually has it linked (see
- * clerk_auth.get_current_user, doctor checked before patient). If someone
- * authenticates on the patient sign-in page with a Gmail account that's
- * already a doctor (or vice versa), `data.role` from /api/auth/me won't
- * match the role they picked on RoleLoginPage — that mismatch is caught
- * here and blocked with an explicit message instead of silently rendering
- * the wrong portal against an account with no real access to it.
+ * The account's role always comes from the backend, never from the client.
  */
 export function ProtectedLayout() {
   const { isLoaded, isSignedIn, userId, getToken } = useAuth();
   const { signOut } = useClerk();
   const navigate = useNavigate();
   const location = useLocation();
+
   const [checking, setChecking] = useState(true);
+  const [checkFailed, setCheckFailed] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const [hasProfile, setHasProfile] = useState(true);
-  const [roleMismatch, setRoleMismatch] = useState<RoleMismatch | null>(null);
-  // The account's real role per the backend (doctor XOR patient — never
-  // both), independent of whichever role the visitor happened to select on
-  // RoleLoginPage. Null only while unresolved (still checking, or demo mode
-  // where there's no /api/auth/me call to resolve it from — demo identity
-  // IS the role override, see the fallback below).
-  const [resolvedRole, setResolvedRole] = useState<"doctor" | "patient" | null>(null);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [resolvedRole, setResolvedRole] = useState<Role | null>(null);
+  const [needsChoice, setNeedsChoice] = useState(false);
+  const [addRole, setAddRole] = useState<Role | null>(null);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -85,32 +85,50 @@ export function ProtectedLayout() {
     }
 
     setChecking(true);
-    setRoleMismatch(null);
+    setCheckFailed(null);
     let cancelled = false;
     (async () => {
       try {
         const token = await getToken();
+        const preferred = chosenPortal();
         const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(preferred ? { "X-User-Role": preferred } : {}),
+          },
         });
-        if (!cancelled && res.ok) {
-          const data = await res.json();
-          setHasProfile(!!data.hasProfile);
-          if (data.role === "doctor" || data.role === "patient") {
-            setResolvedRole(data.role);
-          }
-
-          const intendedRole = getActiveRoleOverride();
-          if (
-            data.hasProfile &&
-            (data.role === "doctor" || data.role === "patient") &&
-            data.role !== intendedRole
-          ) {
-            setRoleMismatch({ actualRole: data.role, intendedRole, email: data.email || "" });
-          }
+        if (cancelled) return;
+        if (!res.ok) {
+          // Never let an unverified account slip in without a MedSys record.
+          setCheckFailed(`Could not verify your account (HTTP ${res.status}).`);
+          return;
+        }
+        const data = await res.json();
+        const have: Role[] = Array.isArray(data.roles)
+          ? data.roles.filter((r: string) => r === "doctor" || r === "patient")
+          : [];
+        setRoles(have);
+        setHasProfile(!!data.hasProfile);
+        if (!data.hasProfile || have.length === 0) {
+          setResolvedRole(null);
+          setNeedsChoice(false);
+          return;
+        }
+        if (have.length === 1) {
+          setNeedsChoice(false);
+          setResolvedRole(have[0]);
+          setActiveRoleOverride(have[0]);
+          rememberPortal(have[0]);
+        } else if (preferred && have.includes(preferred)) {
+          setNeedsChoice(false);
+          setResolvedRole(preferred);
+          setActiveRoleOverride(preferred);
+        } else {
+          setResolvedRole(null);
+          setNeedsChoice(true);
         }
       } catch {
-        // Fail open — a transient network error shouldn't block the app.
+        if (!cancelled) setCheckFailed("Could not reach the MedSys server to verify your account.");
       } finally {
         if (!cancelled) setChecking(false);
       }
@@ -119,17 +137,11 @@ export function ProtectedLayout() {
     return () => {
       cancelled = true;
     };
-    // `userId` is Clerk's own account id — re-check whenever it changes,
-    // not just when isSignedIn flips. Clerk supports switching between
-    // already-authenticated accounts (e.g. via the account switcher)
-    // without ever setting isSignedIn to false, so keying this off
-    // isSignedIn alone left the PREVIOUS account's hasProfile/session
-    // cached and displayed after switching to a different Google account.
-  }, [isLoaded, isSignedIn, userId]);
+    // userId: re-check when the Clerk account changes without isSignedIn flipping.
+  }, [isLoaded, isSignedIn, userId, retryTick]);
 
-  // Demo mode has no /api/auth/me round trip to resolve a role from — the
-  // role override the visitor picked IS their identity there, by design.
-  const effectiveRole = resolvedRole ?? getActiveRoleOverride();
+  // Demo-mode browsers (no Clerk session) have no /auth/me; the override is their identity.
+  const effectiveRole: Role = resolvedRole ?? getActiveRoleOverride();
 
   const handleSignOut = async () => {
     try {
@@ -139,9 +151,29 @@ export function ProtectedLayout() {
       setDemoAuthenticated(false);
       try {
         localStorage.removeItem("medsys_role");
+        sessionStorage.removeItem(PORTAL_KEY);
       } catch {}
-      navigate("/select-role", { replace: true });
+      navigate("/", { replace: true });
     }
+  };
+
+  const handleRegistered = (role: Role) => {
+    setAddRole(null);
+    setActiveRoleOverride(role);
+    rememberPortal(role);
+    setResolvedRole(role);
+    setHasProfile(true);
+    setNeedsChoice(false);
+    setRetryTick((n) => n + 1); // re-verify with the server
+    navigate(homeFor(role), { replace: true });
+  };
+
+  const choosePortal = (role: Role) => {
+    setActiveRoleOverride(role);
+    rememberPortal(role);
+    setResolvedRole(role);
+    setNeedsChoice(false);
+    navigate(homeFor(role), { replace: true });
   };
 
   if (!isLoaded || checking) {
@@ -153,62 +185,67 @@ export function ProtectedLayout() {
   }
 
   if (!isSignedIn && !isDemoAuthenticated()) {
-    return <Navigate to="/select-role" replace />;
+    return <Navigate to="/sign-in" replace />;
   }
 
-  if (roleMismatch) {
+  if (isSignedIn && checkFailed) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-bg-mist p-6 font-sans">
-        <div className="w-full max-w-md space-y-5 rounded-2xl border border-clay-alert/30 bg-surface-card p-8 text-center shadow-sm">
+        <div className="w-full max-w-md space-y-5 rounded-2xl border border-clay-alert/30 bg-surface-card p-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-clay-alert/10 text-clay-alert">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <div className="space-y-2">
-            <h1 className="font-display text-xl text-ink">This account is already in use</h1>
-            <p className="text-sm text-stone leading-relaxed">
-              {roleMismatch.email ? <span className="font-medium text-ink">{roleMismatch.email}</span> : "This Google account"} is
-              already registered as a <span className="font-semibold text-ink capitalize">{roleMismatch.actualRole}</span> on
-              MedSys, so it can't also sign in as a {roleMismatch.intendedRole}. One MedSys account is always exactly one role.
-            </p>
-          </div>
+          <h1 className="font-display text-xl text-ink">We couldn't finish signing you in</h1>
+          <p className="text-sm text-stone leading-relaxed">{checkFailed} Your registration is not complete until this succeeds.</p>
           <div className="flex flex-col gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveRoleOverride(roleMismatch.actualRole);
-                localStorage.setItem("medsys_role", roleMismatch.actualRole);
-                setRoleMismatch(null);
-                navigate(roleMismatch.actualRole === "doctor" ? DOCTOR_HOME : PATIENT_HOME, { replace: true });
-              }}
-              className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity"
-            >
-              Continue as {roleMismatch.actualRole === "doctor" ? "Doctor" : "Patient"}
-            </button>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="w-full flex items-center justify-center gap-1.5 rounded-full border border-hairline py-2.5 text-sm font-medium text-ink hover:bg-bg-mist transition-colors"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out & use a different account
-            </button>
+            <button onClick={() => setRetryTick((n) => n + 1)} className="vs-btn justify-center">Try again</button>
+            <button onClick={handleSignOut} className="vs-btn-ghost justify-center"><LogOut className="h-4 w-4" /> Sign out</button>
           </div>
         </div>
       </div>
     );
   }
 
-  if (isSignedIn && !hasProfile) {
-    return <ProfileSetup onComplete={() => setHasProfile(true)} />;
+  // Registering a second profile on an existing account (from the portal chooser).
+  if (isSignedIn && addRole) {
+    return <ProfileSetup initialRole={addRole} onComplete={handleRegistered} />;
   }
 
-  // Defense-in-depth beyond the mismatch screen above: whatever URL got the
-  // visitor here (a typed address, browser back/forward, a stale bookmark,
-  // or the mismatch screen's own redirect one tick late), never render a
-  // patient-only page for a resolved doctor or vice versa — several of
-  // these routes (Home, PatientChat, MyData) have no role guard of their
-  // own and would otherwise render their one hardcoded mode regardless of
-  // who's actually signed in.
+  // New account: asked "doctor or patient?" exactly once, here.
+  if (isSignedIn && !hasProfile) {
+    return <ProfileSetup onComplete={handleRegistered} />;
+  }
+
+  // Portal chooser: accounts with both profiles, or anyone who opens /choose-portal.
+  if (isSignedIn && (needsChoice || location.pathname === "/choose-portal")) {
+    const missing = (["doctor", "patient"] as Role[]).filter((r) => !roles.includes(r));
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-bg-mist p-6 font-sans">
+        <div className="w-full max-w-md space-y-5 rounded-2xl border border-hairline bg-surface-card p-8 shadow-sm">
+          <div className="space-y-1 text-center">
+            <h1 className="font-display text-xl text-ink">Which portal do you want to open?</h1>
+            <p className="text-sm text-stone">Choose a portal, or add the profile you don't have yet.</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            {roles.map((r) => (
+              <button key={r} onClick={() => choosePortal(r)} className="vs-btn justify-center">
+                {r === "doctor" ? <Stethoscope className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                Continue as {r === "doctor" ? "Doctor" : "Patient"}
+              </button>
+            ))}
+            {missing.map((r) => (
+              <button key={r} onClick={() => setAddRole(r)} className="vs-btn-ghost justify-center">
+                Add a {r === "doctor" ? "Doctor" : "Patient"} profile to this account
+              </button>
+            ))}
+            <button onClick={handleSignOut} className="vs-btn-ghost justify-center"><LogOut className="h-4 w-4" /> Sign out</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Never render a patient-only page for a doctor, or the reverse.
   if (effectiveRole === "doctor" && isPatientOnlyPath(location.pathname)) {
     return <Navigate to={DOCTOR_HOME} replace />;
   }
@@ -216,11 +253,6 @@ export function ProtectedLayout() {
     return <Navigate to={PATIENT_HOME} replace />;
   }
 
-  // key={userId} forces every page under NavShell (Profile, Home, Chat,
-  // MyData, ...) to fully unmount and remount when the signed-in account
-  // changes, so their own mount-only data fetches run fresh instead of
-  // continuing to show whatever the previous account had loaded — those
-  // pages fetch on mount, not on every render, so without this key a
-  // Clerk account switch alone wouldn't clear their state.
+  // key={userId} remounts every page when the signed-in account changes.
   return <NavShell key={userId ?? "demo"} />;
 }

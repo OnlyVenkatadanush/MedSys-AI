@@ -37,28 +37,18 @@ export interface DoctorProfileData {
 }
 
 export const DEFAULT_DOCTOR_PROFILE: DoctorProfileData = {
-  fullName: "Dr. Sarah Smith",
-  title: "Senior Cardiologist & Clinical Lead",
-  specialty: "Cardiology & Internal Medicine",
-  licenseNumber: "NMC-89241-IN",
-  hospital: "Apollo Medical Center & MedSys Virtual Clinic",
-  experienceYears: 12,
-  email: "dr.sarah.smith@medsys.ai",
-  phone: "+1 (555) 234-5678",
-  consultationHours: "Mon - Fri: 09:00 AM - 05:00 PM",
-  bio: "Board-certified physician specializing in interventional cardiology, cardiovascular risk reduction, and AI-assisted clinical decision support.",
-  specializations: [
-    "Interventional Cardiology",
-    "Hypertension & Risk Reduction",
-    "Electrocardiography (ECG)",
-    "Emergency Clinical Triage",
-    "Pharmacotherapy & Med Safety",
-  ],
-  boardCertifications: [
-    "American Board of Internal Medicine (ABIM)",
-    "Fellow of the American College of Cardiology (FACC)",
-    "National Board of Medical Examiners (NBME)",
-  ],
+  fullName: "",
+  title: "",
+  specialty: "",
+  licenseNumber: "",
+  hospital: "",
+  experienceYears: 0,
+  email: "",
+  phone: "",
+  consultationHours: "",
+  bio: "",
+  specializations: [],
+  boardCertifications: [],
 };
 
 export interface DoctorProfileStats {
@@ -166,10 +156,10 @@ export const DoctorProfileView: React.FC<DoctorProfileViewProps> = ({
 
       {/* STATS */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={Users} label="Active patients" value={stats ? stats.activePatients : "—"} unit="assigned" accent="#34f5c5" />
-        <StatTile icon={FileCheck} label="Consultations" value={stats ? stats.totalConsultations : "—"} unit="cases" accent="#818cf8" />
-        <StatTile icon={Activity} label="Lab reviews" value={stats ? stats.pendingLabReviews : "—"} unit="pending" accent="#fbbf24" />
-        <StatTile icon={AlertTriangle} label="Triage alerts" value={stats ? stats.activeAlerts : "—"} unit="active" accent="#ff6b5e" />
+        <StatTile icon={Users} label="Active patients" value={stats ? stats.activePatients : "—"} unit="assigned" accent="#8b5cf6" />
+        <StatTile icon={FileCheck} label="Consultations" value={stats ? stats.totalConsultations : "—"} unit="cases" accent="#8b5cf6" />
+        <StatTile icon={Activity} label="Lab reviews" value={stats ? stats.pendingLabReviews : "—"} unit="pending" accent="#ffc66b" />
+        <StatTile icon={AlertTriangle} label="Triage alerts" value={stats ? stats.activeAlerts : "—"} unit="active" accent="#ff6b81" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

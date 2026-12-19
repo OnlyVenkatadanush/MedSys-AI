@@ -7,9 +7,9 @@ interface EnvironmentCardProps {
 }
 
 function aqiTone(aqi: number): string {
-  if (aqi <= 50) return "#34f5c5";
-  if (aqi <= 100) return "#fbbf24";
-  return "#ff6b5e";
+  if (aqi <= 50) return "#8b5cf6";
+  if (aqi <= 100) return "#ffc66b";
+  return "#ff6b81";
 }
 
 export function EnvironmentCard({ data, id }: EnvironmentCardProps) {

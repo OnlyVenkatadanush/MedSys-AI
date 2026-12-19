@@ -14,7 +14,7 @@ const STATUS_STYLES: Record<
 > = {
   stable: {
     label: "Stable",
-    color: "#34f5c5",
+    color: "#8b5cf6",
     textClass: "text-status-stable",
     pulse: false,
     // calm, regular heartbeat
@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<
   },
   moderate: {
     label: "Moderate",
-    color: "#fbbf24",
+    color: "#ffc66b",
     textClass: "text-status-moderate",
     pulse: false,
     beat: "M0 30 H50 L60 30 L68 8 L78 54 L86 30 H130 L140 30 L148 8 L158 54 L166 30 H210 L220 30 L228 8 L238 54 L246 30 H320",
@@ -31,7 +31,7 @@ const STATUS_STYLES: Record<
   },
   serious: {
     label: "Serious",
-    color: "#ff6b5e",
+    color: "#ff6b81",
     textClass: "text-status-serious",
     pulse: true,
     // fast, jagged

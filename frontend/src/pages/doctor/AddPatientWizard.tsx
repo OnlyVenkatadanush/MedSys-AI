@@ -116,7 +116,7 @@ export const AddPatientWizard: React.FC = () => {
         meta="3-step registration wizard to create an active patient clinical record."
       />
 
-      <div className="px-5 sm:px-8 max-w-4xl mx-auto space-y-8">
+      <div className="px-5 sm:px-8 space-y-8">
         {/* Wizard Progress Bar */}
         <div className="flex items-center justify-between border-b border-hairline pb-4 font-mono text-xs">
           {[
