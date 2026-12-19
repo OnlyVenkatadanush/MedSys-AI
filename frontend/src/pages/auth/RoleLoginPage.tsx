@@ -51,7 +51,7 @@ export function RoleLoginPage() {
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-bg-mist font-bold text-sm">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent font-bold text-sm">
             +
           </span>
           <span className="font-display text-xl tracking-tight">MedSys AI</span>
@@ -94,7 +94,7 @@ export function RoleLoginPage() {
             onClick={() => setAuthMode("clerk")}
             className={`flex-1 py-1.5 px-3 rounded-lg font-mono text-xs font-medium uppercase tracking-wider transition-all ${
               authMode === "clerk"
-                ? "bg-ink text-bg-mist shadow-xs"
+                ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent shadow-xs"
                 : "text-stone hover:text-ink"
             }`}
           >
@@ -105,7 +105,7 @@ export function RoleLoginPage() {
             onClick={() => setAuthMode("credentials")}
             className={`flex-1 py-1.5 px-3 rounded-lg font-mono text-xs font-medium uppercase tracking-wider transition-all ${
               authMode === "credentials"
-                ? "bg-ink text-bg-mist shadow-xs"
+                ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent shadow-xs"
                 : "text-stone hover:text-ink"
             }`}
           >
@@ -115,7 +115,7 @@ export function RoleLoginPage() {
 
         {/* Auth Body */}
         {authMode === "clerk" && CLERK_PUBLISHABLE_KEY ? (
-          <div className="flex justify-center rounded-2xl border border-hairline bg-surface-card p-6 shadow-sm">
+          <div className="flex justify-center vs-card p-6 shadow-sm">
             {isSignUp ? (
               <SignUp
                 routing="path"
@@ -134,7 +134,7 @@ export function RoleLoginPage() {
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-8 shadow-sm space-y-6">
+          <div className="vs-card p-8 shadow-sm space-y-6">
             <form onSubmit={handleCredentialSignIn} className="space-y-4">
               <div>
                 <label className="font-mono text-xs uppercase tracking-wider text-stone block mb-1">
@@ -171,7 +171,7 @@ export function RoleLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-ink py-3 text-sm font-medium text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-xs"
+                className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-3 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-xs"
               >
                 {loading ? (
                   "Authenticating..."

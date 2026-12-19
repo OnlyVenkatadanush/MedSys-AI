@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, PanelLeftClose, PanelLeftOpen, Trash2 } from "lucide-react";
+import { Plus, PanelLeftClose, PanelLeftOpen, Trash2, Globe, UserRound, MessageSquare } from "lucide-react";
 import type { ChatSession } from "@/types";
 
 interface SessionListProps {
@@ -37,37 +37,77 @@ export function SessionList({
     }
   }
 
+  const generalSessions = sessions.filter(
+    (s) => !s.is_patient_scoped && (!s.patient_id || s.patient_id === "general"),
+  );
+  const patientSessions = sessions.filter(
+    (s) => s.is_patient_scoped || (s.patient_id && s.patient_id !== "general"),
+  );
+
+  function renderSession(session: ChatSession, scoped: boolean) {
+    const isActive = session.id === activeId;
+    return (
+      <div key={session.id} className="group relative flex items-center">
+        <button
+          type="button"
+          onClick={() => onSelect(session.id)}
+          className={[
+            "relative flex-1 truncate rounded-xl border py-2.5 pl-4 pr-9 text-left text-[13px] transition-all duration-150",
+            isActive
+              ? "border-teal-deep/30 bg-gradient-to-r from-teal-deep/15 to-pulse-cyan/5 font-semibold text-ink shadow-[0_0_28px_-14px_rgb(52_245_197/0.8)]"
+              : "border-transparent text-ink/75 hover:bg-white/5 hover:text-ink",
+          ].join(" ")}
+        >
+          {isActive && (
+            <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-teal-deep to-pulse-cyan" />
+          )}
+          <div className="truncate">{session.title}</div>
+          {scoped && session.patient_name && (
+            <div className="mt-0.5 truncate font-mono text-[10px] text-stone">
+              Patient: {session.patient_name}
+            </div>
+          )}
+        </button>
+
+        <button
+          type="button"
+          aria-label={`Delete chat: ${session.title}`}
+          onClick={(e) => handleDelete(e, session.id)}
+          disabled={deletingId === session.id}
+          className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-stone opacity-0 transition-all duration-150 hover:text-clay-alert group-hover:opacity-100 disabled:opacity-40"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <aside
       className={[
-        "shrink-0 overflow-y-auto border-stone-300/60 transition-[width] duration-200 bg-[#f4f2eb]",
-        open ? "w-full border-b lg:w-[260px] lg:border-b-0 lg:border-r" : "w-full lg:w-[52px] lg:border-r",
+        "shrink-0 overflow-y-auto border-hairline bg-bg-mist/50 backdrop-blur-xl transition-[width] duration-200",
+        open ? "w-full border-b lg:w-[280px] lg:border-b-0 lg:border-r" : "w-full lg:w-[56px] lg:border-r",
       ].join(" ")}
     >
-      <div className="p-4 lg:p-6">
-        {open ? (
-          <div className="mb-6">
-            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase text-stone-500 mb-1">
-              {eyebrow}
-            </p>
-            <h1 className="font-display text-3xl font-normal text-stone-900 tracking-tight">
-              {title}
-            </h1>
-          </div>
-        ) : null}
-
-        <div className="flex items-center justify-between mb-4">
+      <div className="p-4 lg:p-5">
+        <div className={`mb-5 flex items-start ${open ? "justify-between" : "justify-center"}`}>
           {open && (
-            <p className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-stone-500">
-              CHATS
-            </p>
+            <div>
+              <p className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-deep">
+                <span className="h-px w-5 bg-gradient-to-r from-teal-deep to-transparent" />
+                {eyebrow}
+              </p>
+              <h1 className="mt-1.5 font-display text-[26px] font-bold leading-none tracking-tight text-ink">
+                {title}
+              </h1>
+            </div>
           )}
           <button
             type="button"
             onClick={onToggle}
             aria-label={open ? "Collapse chat list" : "Expand chat list"}
             aria-expanded={open}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-200/60 hover:text-stone-900 ${open ? "" : "mx-auto"}`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-stone transition-colors hover:bg-white/5 hover:text-ink"
           >
             {open ? (
               <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
@@ -79,121 +119,38 @@ export function SessionList({
 
         {open && (
           <div className="flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={onNewChat}
-              className="mb-3 flex items-center justify-start gap-2 rounded-xl border border-stone-300/80 bg-stone-200/40 px-4 py-2 text-sm font-medium text-stone-800 transition-colors duration-150 hover:bg-stone-200/80"
-            >
-              <Plus className="h-4 w-4 text-stone-700" strokeWidth={2} />
+            <button type="button" onClick={onNewChat} className="vs-btn mb-3 w-full !justify-start">
+              <Plus className="h-4 w-4" strokeWidth={2.4} />
               New chat
             </button>
 
             {sessions.length === 0 ? (
-              <p className="px-2 py-2 text-xs text-stone-500 font-mono">No conversations yet.</p>
+              <div className="rounded-2xl border border-dashed border-hairline p-5 text-center">
+                <MessageSquare className="mx-auto mb-2 h-5 w-5 text-stone/60" strokeWidth={1.5} />
+                <p className="font-mono text-[11px] text-stone">No conversations yet.</p>
+              </div>
             ) : (
-              (() => {
-                const generalSessions = sessions.filter(
-                  (s) => !s.is_patient_scoped && (!s.patient_id || s.patient_id === "general")
-                );
-                const patientSessions = sessions.filter(
-                  (s) => s.is_patient_scoped || (s.patient_id && s.patient_id !== "general")
-                );
-
-                return (
-                  <div className="flex flex-col gap-4">
-                    {/* General Sessions Section */}
-                    {generalSessions.length > 0 && (
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 px-2 py-1">
-                          <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-stone-600">
-                            🌐 General Copilot
-                          </span>
-                        </div>
-                        {generalSessions.map((session) => {
-                          const isActive = session.id === activeId;
-                          return (
-                            <div key={session.id} className="group relative flex items-center">
-                              <button
-                                type="button"
-                                onClick={() => onSelect(session.id)}
-                                className={[
-                                  "flex-1 truncate rounded-xl px-3.5 py-2 text-left text-xs font-medium transition-colors duration-150 pr-8",
-                                  isActive
-                                    ? "bg-[#191c24] text-white shadow-xs"
-                                    : "text-stone-800 hover:bg-stone-200/50 hover:text-stone-950",
-                                ].join(" ")}
-                              >
-                                {session.title}
-                              </button>
-
-                              <button
-                                type="button"
-                                aria-label={`Delete chat: ${session.title}`}
-                                onClick={(e) => handleDelete(e, session.id)}
-                                disabled={deletingId === session.id}
-                                className={[
-                                  "absolute right-2 flex h-6 w-6 items-center justify-center rounded-md transition-all duration-150 opacity-0 group-hover:opacity-100",
-                                  isActive ? "text-stone-400 hover:text-white" : "text-stone-400 hover:text-red-600",
-                                ].join(" ")}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* Patient-Specific Sessions Section */}
-                    {patientSessions.length > 0 && (
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 px-2 py-1">
-                          <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-teal-800">
-                            👤 Patient Isolated
-                          </span>
-                        </div>
-                        {patientSessions.map((session) => {
-                          const isActive = session.id === activeId;
-                          return (
-                            <div key={session.id} className="group relative flex items-center">
-                              <button
-                                type="button"
-                                onClick={() => onSelect(session.id)}
-                                className={[
-                                  "flex-1 truncate rounded-xl px-3.5 py-2 text-left text-xs font-medium transition-colors duration-150 pr-8",
-                                  isActive
-                                    ? "bg-teal-950 text-teal-50 border border-teal-800 shadow-xs"
-                                    : "border border-teal-200/60 bg-teal-50/40 text-teal-950 hover:bg-teal-100/60",
-                                ].join(" ")}
-                              >
-                                <div className="truncate font-semibold">{session.title}</div>
-                                {session.patient_name && (
-                                  <div className="text-[10px] opacity-75 font-mono">
-                                    Patient: {session.patient_name}
-                                  </div>
-                                )}
-                              </button>
-
-                              <button
-                                type="button"
-                                aria-label={`Delete chat: ${session.title}`}
-                                onClick={(e) => handleDelete(e, session.id)}
-                                disabled={deletingId === session.id}
-                                className={[
-                                  "absolute right-2 flex h-6 w-6 items-center justify-center rounded-md transition-all duration-150 opacity-0 group-hover:opacity-100",
-                                  isActive ? "text-teal-300 hover:text-white" : "text-stone-400 hover:text-red-600",
-                                ].join(" ")}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+              <div className="flex flex-col gap-5">
+                {generalSessions.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-1.5 px-2 pb-1">
+                      <Globe className="h-3 w-3 text-stone" strokeWidth={2} />
+                      <span className="vs-eyebrow !text-[10px]">General copilot</span>
+                    </div>
+                    {generalSessions.map((s) => renderSession(s, false))}
                   </div>
-                );
-              })()
+                )}
+
+                {patientSessions.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-1.5 px-2 pb-1">
+                      <UserRound className="h-3 w-3 text-teal-deep" strokeWidth={2} />
+                      <span className="vs-eyebrow !text-[10px] !text-teal-deep">Patient isolated</span>
+                    </div>
+                    {patientSessions.map((s) => renderSession(s, true))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}

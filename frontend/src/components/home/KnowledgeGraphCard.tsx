@@ -25,9 +25,13 @@ function today(): string {
 }
 
 const CLOSE_WINDOW_DAYS = 7;
-const SIZE = 480;
-const CENTER = SIZE / 2;
-const RADIUS = SIZE / 2 - 80;
+// Wide canvas: nodes sit on an ellipse so the graph uses the card's full width.
+const WIDTH = 960;
+const HEIGHT = 480;
+const CENTER_X = WIDTH / 2;
+const CENTER_Y = HEIGHT / 2;
+const RADIUS_X = WIDTH / 2 - 130;
+const RADIUS_Y = HEIGHT / 2 - 85;
 
 export type LayoutMode = "radial" | "timeline" | "cluster";
 export type TimeFilterMode = "all" | "acute";
@@ -48,31 +52,31 @@ interface LaidOutNode {
 export function getCategoryColor(category?: string) {
   const cat = (category || "").toLowerCase();
   if (cat.includes("neuro") || cat.includes("cognit") || cat.includes("vestib")) {
-    return { fill: "#6366F1", stroke: "#4F46E5", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-600", label: "Neurological" };
+    return { fill: "#818cf8", stroke: "#a5b4fc", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-300", label: "Neurological" };
   }
   if (cat.includes("cardio") || cat.includes("heart") || cat.includes("vascular")) {
-    return { fill: "#E11D48", stroke: "#BE123C", badgeBg: "bg-rose-500/15", badgeText: "text-rose-600", label: "Cardiovascular" };
+    return { fill: "#fb7185", stroke: "#fda4af", badgeBg: "bg-rose-500/15", badgeText: "text-rose-300", label: "Cardiovascular" };
   }
   if (cat.includes("respirat") || cat.includes("lung") || cat.includes("breath")) {
-    return { fill: "#0D9488", stroke: "#0F766E", badgeBg: "bg-teal-500/15", badgeText: "text-teal-600", label: "Respiratory" };
+    return { fill: "#2dd4bf", stroke: "#5eead4", badgeBg: "bg-teal-500/15", badgeText: "text-teal-300", label: "Respiratory" };
   }
   if (cat.includes("gastro") || cat.includes("stomach") || cat.includes("digest")) {
-    return { fill: "#059669", stroke: "#047857", badgeBg: "bg-emerald-500/15", badgeText: "text-emerald-600", label: "Gastrointestinal" };
+    return { fill: "#34d399", stroke: "#6ee7b7", badgeBg: "bg-emerald-500/15", badgeText: "text-emerald-300", label: "Gastrointestinal" };
   }
   if (cat.includes("muscul") || cat.includes("joint") || cat.includes("bone")) {
-    return { fill: "#D97706", stroke: "#B45309", badgeBg: "bg-amber-500/15", badgeText: "text-amber-600", label: "Musculoskeletal" };
+    return { fill: "#fbbf24", stroke: "#fcd34d", badgeBg: "bg-amber-500/15", badgeText: "text-amber-300", label: "Musculoskeletal" };
   }
   if (cat.includes("system") || cat.includes("endocrin") || cat.includes("fever") || cat.includes("sweat")) {
-    return { fill: "#8B5CF6", stroke: "#7C3AED", badgeBg: "bg-violet-500/15", badgeText: "text-violet-600", label: "Systemic" };
+    return { fill: "#a78bfa", stroke: "#c4b5fd", badgeBg: "bg-violet-500/15", badgeText: "text-violet-300", label: "Systemic" };
   }
-  return { fill: "#2F6E68", stroke: "#113835", badgeBg: "bg-teal-500/15", badgeText: "text-teal-600", label: "General" };
+  return { fill: "#34f5c5", stroke: "#99fbe3", badgeBg: "bg-teal-500/15", badgeText: "text-teal-300", label: "General" };
 }
 
 function layoutNodes(nodes: KnowledgeGraph["nodes"]): LaidOutNode[] {
   const n = nodes.length;
   if (n === 0) return [];
   if (n === 1) {
-    return [{ ...nodes[0], x: CENTER, y: CENTER, angle: 0 }];
+    return [{ ...nodes[0], x: CENTER_X, y: CENTER_Y, angle: 0 }];
   }
 
   // Default Radial Ring (360 degrees)
@@ -81,8 +85,8 @@ function layoutNodes(nodes: KnowledgeGraph["nodes"]): LaidOutNode[] {
     return {
       ...node,
       angle,
-      x: CENTER + RADIUS * Math.cos(angle),
-      y: CENTER + RADIUS * Math.sin(angle),
+      x: CENTER_X + RADIUS_X * Math.cos(angle),
+      y: CENTER_Y + RADIUS_Y * Math.sin(angle),
     };
   });
 }
@@ -211,8 +215,8 @@ export function KnowledgeGraphCard({
     <div
       ref={cardRef}
       className={[
-        "rounded-2xl border p-6 sm:p-7 transition-colors shadow-sm",
-        hasSignal ? "border-[#B5502E]/30 bg-surface-card" : "border-hairline bg-surface-card",
+        "vs-card !border p-6 sm:p-7 transition-colors",
+        hasSignal ? "border-clay-alert/40 bg-surface-card shadow-[0_0_50px_-20px_#ff6b5e]" : "border-hairline bg-surface-card",
       ].join(" ")}
     >
       {/* Top Header & Zoom Controls */}
@@ -295,7 +299,7 @@ export function KnowledgeGraphCard({
                 onClick={() => setTimeFilter("all")}
                 className={[
                   "rounded-md px-2.5 py-1 transition-colors",
-                  timeFilter === "all" ? "bg-teal-deep text-white font-semibold shadow-xs" : "text-stone hover:text-ink",
+                  timeFilter === "all" ? "bg-teal-deep text-on-accent font-semibold shadow-xs" : "text-stone hover:text-ink",
                 ].join(" ")}
               >
                 All ({graph.edges.length})
@@ -304,7 +308,7 @@ export function KnowledgeGraphCard({
                 onClick={() => setTimeFilter("acute")}
                 className={[
                   "rounded-md px-2.5 py-1 transition-colors",
-                  timeFilter === "acute" ? "bg-[#B5502E] text-white font-semibold shadow-xs" : "text-stone hover:text-ink",
+                  timeFilter === "acute" ? "bg-clay-alert text-on-accent font-semibold shadow-xs" : "text-stone hover:text-ink",
                 ].join(" ")}
               >
                 Acute ≤7d ({closePairs})
@@ -325,8 +329,8 @@ export function KnowledgeGraphCard({
           {/* SVG Canvas Container */}
           <div className="relative mt-3 flex justify-center overflow-hidden rounded-xl border border-hairline bg-bg-canvas/50 p-2 sm:p-4">
             <svg
-              viewBox={`0 0 ${SIZE} ${SIZE}`}
-              className="h-auto w-full max-w-[500px] transition-transform duration-200"
+              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              className="h-auto w-full max-w-[1100px] transition-transform duration-200"
               style={{ transform: `scale(${zoomLevel})` }}
               role="img"
               aria-label="Symptom knowledge graph canvas"
@@ -358,7 +362,7 @@ export function KnowledgeGraphCard({
                 const isClickable = !selectedNodeId || isNodeActive;
 
                 const showLabel = isSelected || isHovered || (selectedNodeId && isNodeActive);
-                const strokeColor = isSelected || isHovered ? "#2F6E68" : isNodeActive ? "#2F6E68" : close ? "#B5502E" : "#8A8578";
+                const strokeColor = isSelected || isHovered ? "#34f5c5" : isNodeActive ? "#38bdf8" : close ? "#ff6b5e" : "#5b6b8c";
                 const strokeWidth = isSelected || isHovered ? 3.0 : isNodeActive ? 2.5 : close ? 1.4 : 0.8;
 
                 // HIDE unconnected edges when a node is selected
@@ -367,13 +371,13 @@ export function KnowledgeGraphCard({
                 // Quadratic Bezier Curve Calculation
                 const mx = (a.x + b.x) / 2;
                 const my = (a.y + b.y) / 2;
-                const vx = mx - CENTER;
-                const vy = my - CENTER;
+                const vx = (mx - CENTER_X) / RADIUS_X;
+                const vy = (my - CENTER_Y) / RADIUS_Y;
                 const dist = Math.sqrt(vx * vx + vy * vy) || 1;
                 const ux = vx / dist;
                 const uy = vy / dist;
-                const curveAmount = 28 * (1 - Math.min(dist / RADIUS, 1));
-                const cx = mx + ux * curveAmount;
+                const curveAmount = 28 * (1 - Math.min(dist, 1));
+                const cx = mx + ux * curveAmount * RADIUS_X / RADIUS_Y;
                 const cy = my + uy * curveAmount;
 
                 const pathD = `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
@@ -413,8 +417,8 @@ export function KnowledgeGraphCard({
                           width={72}
                           height={18}
                           rx={9}
-                          fill={isSelected ? "#2F6E68" : "#FFFFFF"}
-                          stroke={isSelected ? "#2F6E68" : "#D4D0C5"}
+                          fill={isSelected ? "#34f5c5" : "#17233a"}
+                          stroke={isSelected ? "#34f5c5" : "#2f4468"}
                           strokeWidth={1}
                           style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.12))" }}
                         />
@@ -423,7 +427,7 @@ export function KnowledgeGraphCard({
                           y={3}
                           textAnchor="middle"
                           className="font-mono text-[9.5px] font-semibold"
-                          fill={isSelected ? "#FFFFFF" : close ? "#113835" : "#2B2A26"}
+                          fill={isSelected ? "#04251c" : close ? "#ff9d94" : "#e8eefc"}
                         >
                           {`${edge.durationDays}d gap`}
                         </text>
@@ -444,7 +448,7 @@ export function KnowledgeGraphCard({
                 const catColor = getCategoryColor(node.category);
 
                 // Angle-based Label Position
-                const angle = Math.atan2(node.y - CENTER, node.x - CENTER);
+                const angle = Math.atan2((node.y - CENTER_Y) / RADIUS_Y, (node.x - CENTER_X) / RADIUS_X);
                 const cos = Math.cos(angle);
                 const sin = Math.sin(angle);
 
@@ -507,8 +511,8 @@ export function KnowledgeGraphCard({
                       cy={node.y}
                       r={r}
                       fill={catColor.fill}
-                      stroke="#FFFFFF"
-                      strokeWidth={2}
+                      stroke="#0a0f1a"
+                      strokeWidth={2.5}
                       style={{ transition: "r 0.15s ease-out, fill 0.15s ease-out" }}
                     />
 
@@ -562,7 +566,7 @@ export function KnowledgeGraphCard({
                     {selectedNode.date}
                   </span>
                   {selectedNode.frequency && (
-                    <span className="rounded-full bg-amber-500/20 text-amber-800 px-2.5 py-0.5 font-mono text-[10px] font-semibold border border-amber-500/30">
+                    <span className="rounded-full bg-amber-500/20 text-amber-300 px-2.5 py-0.5 font-mono text-[10px] font-semibold border border-amber-500/30">
                       Logged {selectedNode.frequency}x
                     </span>
                   )}
@@ -671,7 +675,7 @@ export function KnowledgeGraphCard({
         <button
           type="submit"
           disabled={logging || !name.trim()}
-          className="flex items-center gap-1.5 rounded-full bg-teal-deep px-4 py-2 text-[13px] font-medium text-bg-mist transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          className="flex items-center gap-1.5 rounded-full bg-teal-deep px-4 py-2 text-[13px] font-medium text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
         >
           {logging ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />

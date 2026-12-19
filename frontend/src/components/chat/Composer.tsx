@@ -140,7 +140,7 @@ export function Composer({
               setAttachedImageName(null);
               if (fileInputRef.current) fileInputRef.current.value = "";
             }}
-            className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200 hover:text-stone-900"
+            className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-stone hover:bg-white/5 hover:text-ink"
           >
             <X className="h-3 w-3" />
           </button>
@@ -148,7 +148,7 @@ export function Composer({
       )}
 
       {/* Floating Pill Input Bar */}
-      <div className="flex items-center gap-2.5 rounded-full border border-stone-300/90 bg-white/95 backdrop-blur-md px-4 py-2 shadow-md transition-colors focus-within:border-stone-800">
+      <div className="flex items-center gap-2 rounded-[28px] border border-hairline bg-surface-card/80 px-3 py-2 shadow-[0_24px_60px_-24px_rgb(0,0,0,0.9)] backdrop-blur-xl transition-all focus-within:border-teal-deep/60 focus-within:shadow-[0_0_0_4px_rgb(52_245_197/0.10),0_24px_60px_-24px_rgb(0,0,0,0.9)]">
         <input
           type="file"
           accept="image/*"
@@ -167,8 +167,8 @@ export function Composer({
             className={[
               "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
               selectedSourceIds.length > 0
-                ? "bg-[#191c24] text-white"
-                : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+                ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent"
+                : "text-stone hover:bg-white/5 hover:text-ink",
             ].join(" ")}
           >
             <Paperclip className="h-4 w-4" strokeWidth={2} />
@@ -189,10 +189,10 @@ export function Composer({
           aria-pressed={deepSearch}
           title="Deep search — search and read the web for this question"
           className={[
-            "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer",
+            "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all cursor-pointer",
             deepSearch
-              ? "bg-[#191c24] text-white border-stone-800"
-              : "bg-stone-100/90 text-stone-700 border-stone-300/80 hover:bg-stone-200/80",
+              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent border-transparent shadow-[0_6px_18px_-6px_rgb(52_245_197/0.7)]"
+              : "bg-white/[0.03] text-stone border-hairline hover:border-stone hover:text-ink",
           ].join(" ")}
         >
           <Globe className="h-3.5 w-3.5" strokeWidth={2} />
@@ -207,8 +207,8 @@ export function Composer({
           className={[
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
             attachedImage
-              ? "bg-[#191c24] text-white"
-              : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent"
+              : "text-stone hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >
           <ImageIcon className="h-4 w-4" strokeWidth={1.75} />
@@ -229,11 +229,11 @@ export function Composer({
             transcribing
               ? "Transcribing voice…"
               : attachedImage
-              ? "Ask a question about this image..."
-              : "Ask about your symptoms, vitals, or reports..."
+              ? "Ask about this image…"
+              : "Message MedSys…"
           }
           disabled={transcribing}
-          className="max-h-24 flex-1 resize-none bg-transparent py-1.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none disabled:opacity-60 font-sans"
+          className="max-h-28 flex-1 resize-none bg-transparent px-1 py-2 text-[14.5px] text-ink placeholder:text-stone/70 focus:outline-none disabled:opacity-60 font-sans"
         />
 
         {/* Voice Recording Button */}
@@ -246,8 +246,8 @@ export function Composer({
           className={[
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50",
             recording
-              ? "animate-pulse bg-red-600 text-white"
-              : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+              ? "animate-pulse bg-clay-alert text-on-accent shadow-[0_0_20px_-2px_#ff6b5e]"
+              : "text-stone hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >
           {transcribing ? (
@@ -263,7 +263,7 @@ export function Composer({
         <button
           type="submit"
           disabled={(!value.trim() && !attachedImage) || disabled}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#191c24] text-white transition-opacity hover:bg-[#2c313d] disabled:opacity-30 shadow-xs"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-deep to-pulse-cyan text-on-accent shadow-[0_8px_24px_-6px_rgb(52_245_197/0.7)] transition-all hover:scale-105 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
           aria-label="Send message"
         >
           <ArrowUp className="h-4 w-4" strokeWidth={2.2} />

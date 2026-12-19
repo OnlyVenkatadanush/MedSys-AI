@@ -55,7 +55,7 @@ export function SourceModal({ source, onClose }: SourceModalProps) {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -66,7 +66,7 @@ export function SourceModal({ source, onClose }: SourceModalProps) {
           role="dialog"
           aria-modal="true"
           aria-label={source.title}
-          className="flex max-h-[85vh] min-h-[420px] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-hairline bg-bg-mist shadow-xl sm:aspect-square"
+          className="flex max-h-[85vh] min-h-[420px] w-full max-w-[560px] flex-col overflow-hidden rounded-3xl border border-hairline bg-surface-card shadow-[0_40px_100px_-20px_rgb(0,0,0,0.9)] sm:aspect-square"
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}

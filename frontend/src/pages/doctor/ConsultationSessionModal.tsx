@@ -97,7 +97,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto font-sans">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto font-sans">
       <div className="bg-surface-card border border-hairline rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-6 text-ink my-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-hairline pb-4">
@@ -116,13 +116,13 @@ export const ConsultationSessionModal: React.FC<Props> = ({
 
         {/* Step Indicator */}
         <div className="flex items-center justify-between bg-bg-mist p-2 rounded-xl border border-hairline font-mono text-xs">
-          <span className={`px-3 py-1 rounded-lg ${step === "intake" ? "bg-ink text-bg-mist font-bold" : "text-stone"}`}>
+          <span className={`px-3 py-1 rounded-lg ${step === "intake" ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent font-bold" : "text-stone"}`}>
             1. Symptoms & Vitals
           </span>
-          <span className={`px-3 py-1 rounded-lg ${step === "ai_review" ? "bg-ink text-bg-mist font-bold" : "text-stone"}`}>
+          <span className={`px-3 py-1 rounded-lg ${step === "ai_review" ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent font-bold" : "text-stone"}`}>
             2. AI Decision Support
           </span>
-          <span className={`px-3 py-1 rounded-lg ${step === "finalize" ? "bg-ink text-bg-mist font-bold" : "text-stone"}`}>
+          <span className={`px-3 py-1 rounded-lg ${step === "finalize" ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent font-bold" : "text-stone"}`}>
             3. Doctor Sign-off
           </span>
         </div>
@@ -198,7 +198,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
               </button>
               <button
                 onClick={handleStartSession}
-                className="rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-sm"
+                className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm"
               >
                 Generate AI Decision Support →
               </button>
@@ -264,7 +264,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
                 <div className="flex justify-end gap-3 pt-2">
                   <button
                     onClick={() => setStep("finalize")}
-                    className="rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-sm"
+                    className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm"
                   >
                     Proceed to Review & Sign Off →
                   </button>
@@ -387,7 +387,7 @@ export const ConsultationSessionModal: React.FC<Props> = ({
               <button
                 onClick={handleFinalize}
                 disabled={submitting}
-                className="rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-sm disabled:opacity-50"
+                className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm disabled:opacity-50"
               >
                 {submitting ? "Publishing..." : "Doctor Sign Off & Publish Advice"}
               </button>

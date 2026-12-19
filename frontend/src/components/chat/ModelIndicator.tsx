@@ -305,8 +305,8 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
             }
           }}
           className={[
-            "inline-flex items-center gap-1.5 font-mono text-xs text-stone-600 transition-colors hover:text-stone-950 py-1 px-2 rounded-lg hover:bg-stone-200/50 min-w-0 max-w-full shrink",
-            isSwitching ? "text-amber-700 font-medium" : "",
+            "inline-flex items-center gap-1.5 font-mono text-xs text-ink/80 transition-colors hover:text-ink py-1 px-2 rounded-lg hover:bg-white/5 min-w-0 max-w-full shrink",
+            isSwitching ? "text-amber-300 font-medium" : "",
           ].join(" ")}
           title="Click to change MedGemma model specialty"
         >
@@ -323,29 +323,29 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
 
           <span className="truncate min-w-0 max-w-[130px] sm:max-w-[200px] md:max-w-[280px] lg:max-w-[340px]">
             {isSwitching ? (
-              <span className="flex items-center gap-1.5 font-medium text-amber-700">
-                <Loader2 className="h-3 w-3 animate-spin text-amber-600 shrink-0" />
+              <span className="flex items-center gap-1.5 font-medium text-amber-300">
+                <Loader2 className="h-3 w-3 animate-spin text-amber-300 shrink-0" />
                 <span className="truncate">Switching ({secondsRemaining}s)</span>
               </span>
             ) : (
               <span className="truncate" title={activeModelOption.id}>
-                <span className="text-stone-500">{providerLabel} · </span>
-                <span className="font-semibold text-stone-800">{activeModelOption.name || activeModelOption.id}</span>
+                <span className="text-stone">{providerLabel} · </span>
+                <span className="font-semibold text-ink">{activeModelOption.name || activeModelOption.id}</span>
               </span>
             )}
           </span>
 
           <ChevronDown
             className={[
-              "h-3.5 w-3.5 shrink-0 text-stone-500 transition-transform duration-200",
-              dropdownOpen ? "rotate-180 text-stone-900" : "",
+              "h-3.5 w-3.5 shrink-0 text-stone transition-transform duration-200",
+              dropdownOpen ? "rotate-180 text-ink" : "",
             ].join(" ")}
           />
         </button>
 
         {/* Dropdown Options Menu */}
         {dropdownOpen && (
-          <div className="absolute right-0 z-40 mt-2 w-80 sm:w-96 rounded-2xl border border-hairline bg-surface-card p-2 shadow-xl backdrop-blur-md transition-all">
+          <div className="absolute right-0 z-40 mt-2 w-80 sm:w-96 vs-card p-2 shadow-xl backdrop-blur-md transition-all">
             <div className="border-b border-hairline/80 px-3 py-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
                       className={[
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-teal-deep transition-colors",
                         isSelected
-                          ? "bg-teal-deep text-bg-mist"
+                          ? "bg-teal-deep text-on-accent"
                           : "bg-teal-deep/10 group-hover:bg-teal-deep/20",
                       ].join(" ")}
                     >
@@ -418,8 +418,8 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
 
       {/* 60-Second Model Switch Progress Modal Dialog */}
       {modalOpen && switchingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl border border-hairline bg-surface-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg vs-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             {/* Modal Header */}
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -504,13 +504,13 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
                   <Terminal className="h-3.5 w-3.5" /> Ollama Runtime Log Output
                 </span>
                 {!isDone && (
-                  <span className="flex items-center gap-1 text-[11px] text-amber-600 font-mono">
+                  <span className="flex items-center gap-1 text-[11px] text-amber-300 font-mono">
                     <Loader2 className="h-3 w-3 animate-spin" /> Reloading model…
                   </span>
                 )}
               </div>
 
-              <div className="h-36 overflow-y-auto rounded-xl bg-ink/95 p-3.5 font-mono text-[11px] text-emerald-400 space-y-1.5 shadow-inner">
+              <div className="h-36 overflow-y-auto rounded-xl bg-black/60 p-3.5 font-mono text-[11px] text-emerald-400 space-y-1.5 shadow-inner">
                 {logs.map((log, idx) => (
                   <p key={idx} className="leading-relaxed opacity-90">
                     {log}
@@ -538,7 +538,7 @@ export function ModelIndicator({ status, onSwitchingChange, onModelChange }: Mod
                 <button
                   type="button"
                   onClick={handleDismissModal}
-                  className="flex items-center gap-2 rounded-xl bg-teal-deep px-5 py-2 text-[13px] font-medium text-bg-mist transition-opacity hover:opacity-90"
+                  className="flex items-center gap-2 rounded-xl bg-teal-deep px-5 py-2 text-[13px] font-medium text-on-accent transition-opacity hover:opacity-90"
                 >
                   <Sparkles className="h-4 w-4" /> Continue to Chat
                 </button>

@@ -80,23 +80,23 @@ export function NavShell() {
       <CommandPalette />
       <div className="mx-auto flex min-h-dvh w-full max-w-[1800px]">
         {/* Left Sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-[80px] shrink-0 flex-col items-center gap-1 border-r border-hairline py-6 lg:flex xl:w-[240px] xl:items-stretch xl:px-4">
+        <aside className="sticky top-0 hidden h-dvh w-[80px] shrink-0 flex-col items-center gap-1 border-r border-hairline bg-bg-mist/60 py-6 backdrop-blur-xl lg:flex xl:w-[250px] xl:items-stretch xl:px-4">
           {/* Logo Brand */}
           <div className="mb-6 flex w-full items-center justify-between px-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-bg-mist">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-deep/30 bg-teal-deep/10 shadow-[0_0_24px_-6px_rgb(52_245_197/0.6)]">
                 <ThreadMark />
               </span>
               <span className="hidden font-display text-xl tracking-tight xl:inline">
-                MedSys <span className="font-sans text-xs font-semibold text-teal-deep">2.0</span>
+                MedSys <span className="text-pulse font-sans text-xs font-bold">AI</span>
               </span>
             </div>
           </div>
 
           {/* Role Status Badge (No Toggle Switcher) */}
-          <div className="mb-6 rounded-xl border border-hairline bg-surface-card p-3 shadow-xs">
+          <div className="vs-card mb-6 !rounded-xl p-3">
             <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${isDoctor ? "bg-teal-deep" : "bg-indigo-thread"}`}></span>
+              <span className={`h-2 w-2 animate-pulse rounded-full ${isDoctor ? "bg-teal-deep shadow-[0_0_10px_rgb(52_245_197)]" : "bg-pulse-cyan shadow-[0_0_10px_rgb(56_189_248)]"}`}></span>
               <span className="font-mono text-xs uppercase font-bold tracking-wider text-ink">
                 {isDoctor ? "Doctor Portal" : "Patient Portal"}
               </span>
@@ -112,10 +112,10 @@ export function NavShell() {
                 end={item.to !== "/patient/dashboard"}
                 className={({ isActive }) =>
                   [
-                    "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150 font-medium",
+                    "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 font-medium",
                     isActive
-                      ? "bg-ink text-bg-mist"
-                      : "text-stone hover:bg-surface-card hover:text-ink",
+                      ? "border border-teal-deep/25 bg-gradient-to-r from-teal-deep/15 to-pulse-cyan/5 text-teal-deep shadow-[0_0_28px_-12px_rgb(52_245_197/0.7)]"
+                      : "border border-transparent text-stone hover:bg-white/5 hover:text-ink",
                   ].join(" ")
                 }
               >
@@ -153,9 +153,9 @@ export function NavShell() {
         {/* Main Content Area */}
         <main className="flex-1 min-w-0 overflow-x-hidden pb-24 lg:pb-0">
           {/* Mobile Header Bar */}
-          <header className="flex items-center justify-between border-b border-hairline bg-surface-card px-5 py-4 lg:hidden">
+          <header className="flex items-center justify-between border-b border-hairline bg-bg-mist/80 px-5 py-4 backdrop-blur-xl lg:hidden">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-bg-mist">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-deep/30 bg-teal-deep/10">
                 <ThreadMark />
               </span>
               <span className="font-display text-lg tracking-tight">
@@ -185,7 +185,7 @@ export function NavShell() {
       {/* Mobile Bottom Bar Navigation */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-hairline bg-surface-card/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-hairline bg-bg-mist/85 backdrop-blur-xl lg:hidden"
       >
         {navItems.slice(0, 5).map((item) => (
           <NavLink
@@ -218,8 +218,8 @@ function ThreadMark() {
       />
       <defs>
         <linearGradient id="navThreadGrad" x1="0" y1="0" x2="16" y2="0">
-          <stop offset="0%" stopColor="#5B5FEF" />
-          <stop offset="100%" stopColor="#2F6E68" />
+          <stop offset="0%" stopColor="#34f5c5" />
+          <stop offset="100%" stopColor="#38bdf8" />
         </linearGradient>
       </defs>
     </svg>

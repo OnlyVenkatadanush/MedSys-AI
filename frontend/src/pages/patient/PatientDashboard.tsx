@@ -62,7 +62,7 @@ export const PatientDashboard: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/patient/chat"
-              className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
+              className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
             >
               <span>💬</span> AI Chatbot
             </Link>
@@ -78,7 +78,7 @@ export const PatientDashboard: React.FC = () => {
         <div className="px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Column: Published Doctor Advice & Care Plan */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+            <div className="vs-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="font-display text-lg tracking-tight text-ink flex items-center gap-2">
                   <span>🩺</span> Doctor-Approved Advice & Prescriptions
@@ -101,7 +101,7 @@ export const PatientDashboard: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="rounded-xl border border-hairline bg-surface-card p-4">
+                    <div className="vs-card p-4">
                       <span className="font-mono text-xs uppercase tracking-wider text-stone block mb-1">
                         Doctor Final Diagnosis:
                       </span>
@@ -150,7 +150,7 @@ export const PatientDashboard: React.FC = () => {
                             console.error("Failed to download PDF", err);
                           }
                         }}
-                        className="flex items-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-mono font-bold text-white hover:bg-teal-700 transition-all shadow-xs active:scale-[0.98]"
+                        className="flex items-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-mono font-bold text-on-accent hover:bg-teal-700 transition-all shadow-xs active:scale-[0.98]"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>📄 Download Official Prescription PDF</span>
@@ -164,7 +164,7 @@ export const PatientDashboard: React.FC = () => {
             </div>
 
             {/* Diet Guidelines */}
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+            <div className="vs-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="font-display text-lg tracking-tight text-ink flex items-center gap-2">
                   <span>🥗</span> Doctor Dietary Guidelines
@@ -197,7 +197,7 @@ export const PatientDashboard: React.FC = () => {
 
           {/* Right Sidebar: Active Medication Schedule */}
           <div className="space-y-6">
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+            <div className="vs-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="font-display text-lg tracking-tight text-ink flex items-center gap-2">
                   <span>⏰</span> Active Pill Reminders
@@ -219,7 +219,7 @@ export const PatientDashboard: React.FC = () => {
                     <p className="font-mono text-xs text-stone">{med.frequency}</p>
                     <button
                       onClick={() => handleTakeDose(med)}
-                      className="w-full rounded-lg bg-ink py-2 text-xs font-medium text-bg-mist hover:opacity-90 transition-opacity mt-1"
+                      className="w-full rounded-lg bg-gradient-to-r from-teal-deep to-pulse-cyan py-2 text-xs font-medium text-on-accent hover:opacity-90 transition-opacity mt-1"
                     >
                       ✓ Log Dose as Taken
                     </button>
@@ -228,7 +228,7 @@ export const PatientDashboard: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-3">
+            <div className="vs-card p-5 space-y-3">
               <h3 className="font-mono text-xs uppercase tracking-wider text-stone font-semibold">Quick Tools</h3>
               <Link
                 to="/patient/chat"

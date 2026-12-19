@@ -64,7 +64,7 @@ export const MultiPatientComparePage: React.FC = () => {
                   <span
                     className={`font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${
                       patient.status === "attention"
-                        ? "bg-clay-alert text-bg-mist"
+                        ? "bg-clay-alert text-on-accent"
                         : "bg-teal-deep/10 text-teal-deep"
                     }`}
                   >
@@ -96,7 +96,7 @@ export const MultiPatientComparePage: React.FC = () => {
 
               <button
                 onClick={() => navigate(`/doctor/patient/${patient.patient_id}`)}
-                className="w-full rounded-lg bg-ink py-2 text-xs font-mono text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-1 mt-2"
+                className="w-full rounded-lg bg-gradient-to-r from-teal-deep to-pulse-cyan py-2 text-xs font-mono text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-1 mt-2"
               >
                 <span>Open Workspace</span>
                 <ArrowRight className="h-3 w-3" />

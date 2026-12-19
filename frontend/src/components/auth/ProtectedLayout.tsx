@@ -180,7 +180,7 @@ export function ProtectedLayout() {
                 setRoleMismatch(null);
                 navigate(roleMismatch.actualRole === "doctor" ? DOCTOR_HOME : PATIENT_HOME, { replace: true });
               }}
-              className="w-full rounded-full bg-ink py-2.5 text-sm font-medium text-bg-mist hover:opacity-90 transition-opacity"
+              className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity"
             >
               Continue as {roleMismatch.actualRole === "doctor" ? "Doctor" : "Patient"}
             </button>

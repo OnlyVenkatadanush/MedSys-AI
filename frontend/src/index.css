@@ -1,28 +1,55 @@
 @import "tailwindcss";
 
-@import "@fontsource/fraunces/400.css";
-@import "@fontsource/fraunces/500.css";
-@import "@fontsource/fraunces/600.css";
-@import "@fontsource/fraunces/600-italic.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
+/*
+ * "Vital Signal" design system.
+ *
+ * Legacy token names (bg-mist, ink, stone, hairline, surface-card, teal-deep,
+ * clay-alert) are kept so every existing component re-themes without edits,
+ * but their VALUES now describe a dark instrument-panel look:
+ *   bg-mist       -> page background (midnight)
+ *   surface-card  -> raised card surface
+ *   ink           -> primary text (near-white)
+ *   stone         -> muted text
+ *   hairline      -> borders / dividers
+ *   teal-deep     -> primary accent (mint pulse)
+ *   clay-alert    -> serious / alert (coral)
+ */
 @theme {
-  --color-bg-mist: #efede7;
-  --color-ink: #1b2430;
-  --color-teal-deep: #2f6e68;
-  --color-indigo-thread: #5b5fef;
-  --color-clay-alert: #b5502e;
-  --color-stone: #7c7568;
-  --color-hairline: #dcd8ce;
-  --color-surface-card: #f8f7f3;
+  /* Core surfaces and text */
+  --color-bg-mist: #0a0f1a;
+  --color-surface-card: #111a2b;
+  --color-surface-raised: #17233a;
+  --color-ink: #e8eefc;
+  --color-stone: #8b9bb8;
+  --color-hairline: #223250;
 
-  --font-display: "Fraunces", ui-serif, serif;
+  /* Accent + status */
+  --color-teal-deep: #34f5c5;
+  --color-pulse-cyan: #38bdf8;
+  --color-indigo-thread: #818cf8;
+  --color-clay-alert: #ff6b5e;
+  --color-status-stable: #34f5c5;
+  --color-status-moderate: #fbbf24;
+  --color-status-serious: #ff6b5e;
+
+  /* Text that sits ON the mint accent */
+  --color-on-accent: #04251c;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
 }
 
 @layer base {
@@ -32,23 +59,48 @@
 
   html {
     -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
   }
 
   body {
     background-color: var(--color-bg-mist);
+    background-image:
+      radial-gradient(60rem 36rem at 85% -10%, rgb(56 189 248 / 0.10), transparent 60%),
+      radial-gradient(48rem 30rem at -5% 0%, rgb(52 245 197 / 0.08), transparent 55%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-teal-deep);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   ::selection {
     background-color: var(--color-teal-deep);
-    color: var(--color-bg-mist);
+    color: var(--color-on-accent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-hairline);
+    border-radius: 999px;
+    border: 2px solid var(--color-bg-mist);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
@@ -56,6 +108,161 @@
   .num {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
+  }
+
+  /* Text painted with the signature mint -> cyan pulse gradient */
+  .text-pulse {
+    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ---- Shared primitives -------------------------------------------------- */
+@layer components {
+  /* Raised glass panel */
+  .vs-card {
+    background: linear-gradient(180deg, rgb(23 35 58 / 0.7), rgb(17 26 43 / 0.7));
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  }
+
+  /* Primary action: mint -> cyan pulse */
+  .vs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-on-accent);
+    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
+    box-shadow: 0 8px 24px -10px rgb(52 245 197 / 0.55);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .vs-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -10px rgb(52 245 197 / 0.7);
+  }
+  .vs-btn:disabled {
+    opacity: 0.5;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  /* Quiet secondary action */
+  .vs-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    background: rgb(255 255 255 / 0.03);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .vs-btn-ghost:hover {
+    background: rgb(255 255 255 / 0.07);
+    border-color: var(--color-stone);
+  }
+
+  /* Filter / category chip */
+  .vs-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-stone);
+    border: 1px solid var(--color-hairline);
+    background: rgb(255 255 255 / 0.02);
+    transition: all 0.15s ease;
+  }
+  .vs-chip[aria-pressed="true"],
+  .vs-chip[data-active="true"] {
+    color: var(--color-on-accent);
+    border-color: transparent;
+    background-image: linear-gradient(90deg, var(--color-teal-deep), var(--color-pulse-cyan));
+  }
+
+
+  /* Form controls */
+  .vs-input {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-hairline);
+    background: rgb(255 255 255 / 0.03);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .vs-input::placeholder {
+    color: rgb(139 155 184 / 0.55);
+  }
+  .vs-input:focus {
+    outline: none;
+    border-color: rgb(52 245 197 / 0.6);
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: 0 0 0 4px rgb(52 245 197 / 0.10);
+  }
+  select.vs-input option {
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+  }
+  .vs-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-stone);
+  }
+  .vs-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--color-stone);
+  }
+
+  /* Glowing gradient orb (AI avatar / hero icon) */
+  .vs-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-on-accent);
+    background-image: radial-gradient(circle at 30% 25%, #b9fff0 0%, var(--color-teal-deep) 35%, var(--color-pulse-cyan) 100%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 0 34px -4px rgb(52 245 197 / 0.55);
+  }
+
+  /* Status glow, driven by a data-status attribute */
+  .vs-status[data-status="stable"] {
+    --status: var(--color-status-stable);
+  }
+  .vs-status[data-status="moderate"] {
+    --status: var(--color-status-moderate);
+  }
+  .vs-status[data-status="serious"] {
+    --status: var(--color-status-serious);
+  }
+  .vs-status {
+    border: 1px solid color-mix(in srgb, var(--status, var(--color-hairline)) 40%, transparent);
+    box-shadow: 0 0 60px -20px var(--status, transparent);
   }
 }
 

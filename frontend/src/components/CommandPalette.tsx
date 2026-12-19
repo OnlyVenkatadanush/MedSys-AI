@@ -82,8 +82,8 @@ export const CommandPalette: React.FC = () => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-ink/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-hairline bg-surface-card shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/70 backdrop-blur-xs p-4">
+      <div className="w-full max-w-xl vs-card shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
         <div className="flex items-center gap-3 border-b border-hairline px-4 py-3 bg-bg-mist">
           <Search className="h-5 w-5 text-stone" />
           <input

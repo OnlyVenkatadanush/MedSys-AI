@@ -180,7 +180,7 @@ export const PatientWorkspace: React.FC = () => {
             </button>
             <button
               onClick={() => navigate(`/doctor/patient/${patientId}/consult`)}
-              className="flex items-center gap-2 rounded-full bg-ink px-6 py-2 text-xs font-mono font-bold text-bg-mist hover:opacity-90 transition-opacity shadow-md"
+              className="flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2 text-xs font-mono font-bold text-on-accent hover:opacity-90 transition-opacity shadow-md"
             >
               <Zap className="h-4 w-4 text-clay-alert" />
               <span>⚡ Start Consultation Session</span>
@@ -227,7 +227,7 @@ export const PatientWorkspace: React.FC = () => {
                 onClick={() => setTab(tab.id)}
                 className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                   activeTab === tab.id
-                    ? "bg-ink text-bg-mist shadow-xs"
+                    ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent shadow-xs"
                     : "border border-hairline bg-surface-card text-stone hover:text-ink"
                 }`}
               >
@@ -251,35 +251,35 @@ export const PatientWorkspace: React.FC = () => {
           <div className="space-y-6">
             {/* Vitals Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-1">
+              <div className="vs-card p-5 space-y-1">
                 <span className="font-mono text-[11px] text-stone uppercase tracking-wider block">Age & Gender</span>
                 <p className="font-display text-2xl font-bold text-ink">{profile.age || 42} <span className="text-xs text-stone font-normal">yrs</span></p>
                 <span className="font-mono text-[10px] text-stone">{profile.gender || "Male"}</span>
               </div>
 
-              <div className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-1">
+              <div className="vs-card p-5 space-y-1">
                 <span className="font-mono text-[11px] text-stone uppercase tracking-wider block">Blood Group</span>
                 <p className="font-display text-2xl font-bold text-clay-alert">{profile.bloodGroup || "O+"}</p>
                 <span className="font-mono text-[10px] text-stone">Verified Medical Record</span>
               </div>
 
-              <div className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-1">
+              <div className="vs-card p-5 space-y-1">
                 <span className="font-mono text-[11px] text-stone uppercase tracking-wider block">Weight & BMI</span>
                 <p className="font-display text-2xl font-bold text-teal-deep">{profile.weightKg || 70} <span className="text-xs text-stone font-normal">kg</span></p>
                 <span className="font-mono text-[10px] text-stone">BMI: {profile.bmi || 22.5}</span>
               </div>
 
-              <div className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-1">
+              <div className="vs-card p-5 space-y-1">
                 <span className="font-mono text-[11px] text-stone uppercase tracking-wider block">Adherence Rate</span>
-                <p className="font-display text-2xl font-bold text-emerald-600">{overview?.adherence_rate || "86%"}</p>
-                <span className="font-mono text-[10px] text-emerald-600">Medication Compliance</span>
+                <p className="font-display text-2xl font-bold text-emerald-300">{overview?.adherence_rate || "86%"}</p>
+                <span className="font-mono text-[10px] text-emerald-300">Medication Compliance</span>
               </div>
             </div>
 
             {/* Medical Passport Details Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Active Conditions */}
-              <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+              <div className="vs-card p-6 space-y-4">
                 <h3 className="font-display text-lg font-semibold text-ink flex items-center justify-between">
                   <span>Active Diagnoses & Conditions</span>
                   <span className="font-mono text-xs text-stone">({profile.conditions?.length || 0})</span>
@@ -295,7 +295,7 @@ export const PatientWorkspace: React.FC = () => {
               </div>
 
               {/* Active Prescriptions */}
-              <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+              <div className="vs-card p-6 space-y-4">
                 <h3 className="font-display text-lg font-semibold text-ink flex items-center justify-between">
                   <span>Current Prescribed Medications</span>
                   <span className="font-mono text-xs text-stone">({timeline?.active_medications?.length || 0})</span>
@@ -320,7 +320,7 @@ export const PatientWorkspace: React.FC = () => {
 
         {/* TAB 2: LAB INTELLIGENCE */}
         {activeTab === "labs" && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-6">
+          <div className="vs-card p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-hairline pb-4">
               <h3 className="font-display text-lg font-semibold text-ink">Parsed Lab Reports & Diagnostic Metrics</h3>
               <span className="font-mono text-xs text-stone">{labTrends.length} Tracked Metrics</span>
@@ -355,7 +355,7 @@ export const PatientWorkspace: React.FC = () => {
 
         {/* TAB 3: CLINICAL TIMELINE */}
         {activeTab === "timeline" && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-6">
+          <div className="vs-card p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-hairline pb-4">
               <h3 className="font-display text-lg font-semibold text-ink">Past Clinical Consultation Sign-Offs</h3>
               <button
@@ -411,7 +411,7 @@ export const PatientWorkspace: React.FC = () => {
 
         {/* TAB 4: CONTEXTUAL COPILOT */}
         {activeTab === "copilot" && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+          <div className="vs-card p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-hairline pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-teal-deep" />
@@ -426,7 +426,7 @@ export const PatientWorkspace: React.FC = () => {
                   key={idx}
                   className={`p-3.5 rounded-2xl text-xs max-w-xl shadow-xs ${
                     m.sender === "doctor"
-                      ? "bg-ink text-bg-mist ml-auto font-medium"
+                      ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent ml-auto font-medium"
                       : "bg-bg-mist text-ink border border-hairline"
                   }`}
                 >
@@ -443,7 +443,7 @@ export const PatientWorkspace: React.FC = () => {
                 onChange={(e) => setCopilotInput(e.target.value)}
                 className="flex-1 rounded-xl border border-hairline bg-bg-mist p-3 text-xs text-ink outline-none"
               />
-              <button type="submit" className="rounded-xl bg-ink px-4 py-3 text-xs font-mono text-bg-mist hover:opacity-90">
+              <button type="submit" className="rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan px-4 py-3 text-xs font-mono text-on-accent hover:opacity-90">
                 Send Query
               </button>
             </form>
@@ -454,7 +454,7 @@ export const PatientWorkspace: React.FC = () => {
       {/* EVIDENCE INSPECTOR MODAL */}
       {evidenceModalOpen && evidenceTrace && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-hairline bg-surface-card p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg vs-card p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-hairline pb-3">
               <h3 className="font-display font-semibold text-lg text-ink">Evidence Inspector</h3>
               <button onClick={() => setEvidenceModalOpen(false)} className="text-stone hover:text-ink">
@@ -503,7 +503,7 @@ export const PatientWorkspace: React.FC = () => {
       {/* CUSTOM HISTORY SUMMARY MODAL */}
       {summaryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-hairline bg-surface-card p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-2xl vs-card p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-hairline pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-teal-deep" />
@@ -530,7 +530,7 @@ export const PatientWorkspace: React.FC = () => {
                   <select
                     value={limitType}
                     onChange={(e) => setLimitType(e.target.value as any)}
-                    className="w-full rounded-xl border border-hairline bg-surface-card p-2.5 text-xs text-ink outline-none"
+                    className="w-full vs-card p-2.5 text-xs text-ink outline-none"
                   >
                     <option value="consultations">Past Consultation Count</option>
                     <option value="days">Time Period (Days)</option>
@@ -543,7 +543,7 @@ export const PatientWorkspace: React.FC = () => {
                     <select
                       value={limitValue}
                       onChange={(e) => setLimitValue(Number(e.target.value))}
-                      className="w-full rounded-xl border border-hairline bg-surface-card p-2.5 text-xs text-ink outline-none"
+                      className="w-full vs-card p-2.5 text-xs text-ink outline-none"
                     >
                       <option value={3}>Last 3 Consultations</option>
                       <option value={5}>Last 5 Consultations</option>
@@ -553,7 +553,7 @@ export const PatientWorkspace: React.FC = () => {
                     <select
                       value={limitValue}
                       onChange={(e) => setLimitValue(Number(e.target.value))}
-                      className="w-full rounded-xl border border-hairline bg-surface-card p-2.5 text-xs text-ink outline-none"
+                      className="w-full vs-card p-2.5 text-xs text-ink outline-none"
                     >
                       <option value={30}>Last 30 Days</option>
                       <option value={60}>Last 60 Days</option>
@@ -569,7 +569,7 @@ export const PatientWorkspace: React.FC = () => {
                   type="button"
                   onClick={handleGenerateCustomSummary}
                   disabled={generatingCustomSummary}
-                  className="flex items-center gap-2 rounded-xl bg-teal-deep text-white px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-xs"
+                  className="flex items-center gap-2 rounded-xl bg-teal-deep text-on-accent px-5 py-2.5 text-xs font-mono font-bold hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-xs"
                 >
                   <Sparkles className={`h-4 w-4 ${generatingCustomSummary ? "animate-spin" : ""}`} />
                   <span>{generatingCustomSummary ? "Synthesizing AI Summary..." : "⚡ Generate AI Summary"}</span>

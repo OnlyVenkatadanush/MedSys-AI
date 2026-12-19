@@ -148,7 +148,7 @@ export const AddPatientWizard: React.FC = () => {
 
         {/* STEP 1: IDENTITY & PHYSICAL METRICS */}
         {step === 1 && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-6 shadow-xs">
+          <div className="vs-card p-6 space-y-6 shadow-xs">
             <h2 className="font-display text-lg tracking-tight text-ink font-semibold border-b border-hairline pb-3">
               Step 1: Patient Identity & Physical Metrics
             </h2>
@@ -254,7 +254,7 @@ export const AddPatientWizard: React.FC = () => {
                   setErrorMsg(null);
                   setStep(2);
                 }}
-                className="rounded-xl bg-ink px-6 py-2.5 font-mono text-xs text-bg-mist hover:opacity-90 transition-opacity flex items-center gap-2"
+                className="rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2.5 font-mono text-xs text-on-accent hover:opacity-90 transition-opacity flex items-center gap-2"
               >
                 <span>Continue to Medical History</span>
                 <ArrowRight className="h-4 w-4" />
@@ -265,7 +265,7 @@ export const AddPatientWizard: React.FC = () => {
 
         {/* STEP 2: MEDICAL HISTORY */}
         {step === 2 && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-6 shadow-xs">
+          <div className="vs-card p-6 space-y-6 shadow-xs">
             <h2 className="font-display text-lg tracking-tight text-ink font-semibold border-b border-hairline pb-3">
               Step 2: Basic Medical History & Emergency Contact
             </h2>
@@ -398,14 +398,14 @@ export const AddPatientWizard: React.FC = () => {
             <div className="flex justify-between pt-4">
               <button
                 onClick={() => setStep(1)}
-                className="rounded-xl border border-hairline bg-surface-card px-5 py-2.5 font-mono text-xs text-ink hover:bg-bg-mist flex items-center gap-2"
+                className="vs-card px-5 py-2.5 font-mono text-xs text-ink hover:bg-bg-mist flex items-center gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
               </button>
               <button
                 onClick={() => setStep(3)}
-                className="rounded-xl bg-ink px-6 py-2.5 font-mono text-xs text-bg-mist hover:opacity-90 transition-opacity flex items-center gap-2"
+                className="rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan px-6 py-2.5 font-mono text-xs text-on-accent hover:opacity-90 transition-opacity flex items-center gap-2"
               >
                 <span>Continue to Clinical Intake</span>
                 <ArrowRight className="h-4 w-4" />
@@ -416,7 +416,7 @@ export const AddPatientWizard: React.FC = () => {
 
         {/* STEP 3: CLINICAL INTAKE */}
         {step === 3 && (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-6 shadow-xs">
+          <div className="vs-card p-6 space-y-6 shadow-xs">
             <h2 className="font-display text-lg tracking-tight text-ink font-semibold border-b border-hairline pb-3">
               Step 3: Initial Clinical Notes (Optional)
             </h2>
@@ -459,7 +459,7 @@ export const AddPatientWizard: React.FC = () => {
             <div className="flex justify-between pt-4">
               <button
                 onClick={() => setStep(2)}
-                className="rounded-xl border border-hairline bg-surface-card px-5 py-2.5 font-mono text-xs text-ink hover:bg-bg-mist flex items-center gap-2"
+                className="vs-card px-5 py-2.5 font-mono text-xs text-ink hover:bg-bg-mist flex items-center gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
@@ -467,7 +467,7 @@ export const AddPatientWizard: React.FC = () => {
               <button
                 disabled={loading}
                 onClick={handleSubmitWizard}
-                className="rounded-xl bg-teal-deep px-6 py-2.5 font-mono text-xs text-bg-mist hover:opacity-90 transition-opacity flex items-center gap-2"
+                className="rounded-xl bg-teal-deep px-6 py-2.5 font-mono text-xs text-on-accent hover:opacity-90 transition-opacity flex items-center gap-2"
               >
                 <span>{loading ? "Creating Patient Record..." : "Create Patient Record"}</span>
                 <Sparkles className="h-4 w-4" />

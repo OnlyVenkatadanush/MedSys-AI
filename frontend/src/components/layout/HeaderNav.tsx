@@ -21,11 +21,11 @@ export const HeaderNav: React.FC = () => {
   const isDoctor = role === "doctor";
 
   return (
-    <header className="bg-slate-900 border-b border-slate-800 text-slate-100 sticky top-0 z-50 shadow-md">
+    <header className="bg-slate-900 border-b border-hairline text-slate-100 sticky top-0 z-50 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-cyan-500/20">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-ink font-bold text-xl shadow-lg shadow-cyan-500/20">
             +
           </div>
           <Link to={isDoctor ? "/doctor/dashboard" : "/patient/dashboard"} className="text-xl font-bold tracking-tight text-white hover:text-cyan-400 transition-colors">
@@ -42,7 +42,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname.startsWith("/doctor")
                     ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 👨‍⚕️ Doctor Portal
@@ -52,7 +52,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/find-care"
                     ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 🏥 Facilities
@@ -65,7 +65,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/patient/dashboard"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 🏠 Patient Overview
@@ -75,7 +75,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/patient/medications"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 💊 Medications
@@ -85,7 +85,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/patient/diet"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 🥗 Diet
@@ -95,7 +95,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/patient/chat"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 💬 AI Assistant
@@ -105,7 +105,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/patient/lab-reports"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 📑 Lab Reports
@@ -115,7 +115,7 @@ export const HeaderNav: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === "/appointments"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+                    : "text-stone hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 📅 Appointments
@@ -126,13 +126,13 @@ export const HeaderNav: React.FC = () => {
 
         {/* Role Switcher & User Profile Info */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-hairline">
             <button
               onClick={() => handleRoleToggle("doctor")}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
                 isDoctor
                   ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-stone hover:text-slate-200"
               }`}
             >
               Doctor View
@@ -142,7 +142,7 @@ export const HeaderNav: React.FC = () => {
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
                 !isDoctor
                   ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-stone hover:text-slate-200"
               }`}
             >
               Patient View

@@ -30,7 +30,7 @@ export function DataCard({ source, processing, deleting, onClick, onDelete }: Da
       onClick={() => !busy && onClick()}
       onKeyDown={handleKeyDown}
       aria-disabled={busy}
-      className="flex flex-col items-start rounded-2xl border border-hairline bg-surface-card p-5 text-left transition-colors duration-150 hover:border-teal-deep hover:-translate-y-0.5 aria-disabled:cursor-wait aria-disabled:hover:translate-y-0 aria-disabled:hover:border-hairline"
+      className="flex flex-col items-start vs-card p-5 text-left transition-colors duration-150 hover:border-teal-deep hover:-translate-y-0.5 aria-disabled:cursor-wait aria-disabled:hover:translate-y-0 aria-disabled:hover:border-hairline"
     >
       <div className="flex w-full items-center justify-between gap-2">
         {processing ? (

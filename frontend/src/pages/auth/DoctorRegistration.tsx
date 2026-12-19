@@ -89,7 +89,7 @@ export const DoctorRegistrationPage: React.FC = () => {
       <div className="min-h-screen bg-bg-mist flex items-center justify-center p-6 font-sans text-ink">
         <div className="w-full max-w-lg bg-surface-card rounded-2xl border border-hairline p-8 space-y-6 shadow-sm">
           <div className="text-center space-y-2">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-bg-mist">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent">
               <Stethoscope className="h-5 w-5" />
             </span>
             <h1 className="font-display text-2xl tracking-tight font-semibold">Create Your Sign-In</h1>
@@ -137,7 +137,7 @@ export const DoctorRegistrationPage: React.FC = () => {
       <div className="w-full max-w-lg bg-surface-card rounded-2xl border border-hairline p-8 space-y-6 shadow-sm">
         {/* Header */}
         <div className="text-center space-y-2">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-bg-mist">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent">
             <Stethoscope className="h-5 w-5" />
           </span>
           <h1 className="font-display text-2xl tracking-tight font-semibold">Doctor Professional Registration</h1>
@@ -245,7 +245,7 @@ export const DoctorRegistrationPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-ink py-3 text-xs font-mono text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mt-4"
+            className="w-full rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan py-3 text-xs font-mono text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mt-4"
           >
             <span>Continue to Account Setup</span>
             <ArrowRight className="h-4 w-4" />

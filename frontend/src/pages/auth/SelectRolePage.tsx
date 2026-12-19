@@ -17,7 +17,7 @@ export function SelectRolePage() {
       {/* Top Brand Bar */}
       <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-bg-mist font-bold text-sm">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent font-bold text-sm">
             +
           </span>
           <span className="font-display text-xl tracking-tight">MedSys AI</span>
@@ -46,11 +46,11 @@ export function SelectRolePage() {
           {/* Doctor Role Card */}
           <div
             onClick={() => handleSelectRole("doctor")}
-            className="group relative rounded-2xl border border-hairline bg-surface-card p-8 cursor-pointer transition-all duration-200 hover:border-ink hover:shadow-md flex flex-col justify-between space-y-6"
+            className="group relative vs-card p-8 cursor-pointer transition-all duration-200 hover:border-ink hover:shadow-md flex flex-col justify-between space-y-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="h-12 w-12 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+                <div className="h-12 w-12 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
                   <Stethoscope className="h-6 w-6" strokeWidth={1.75} />
                 </div>
                 <span className="font-mono text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-teal-deep/10 text-teal-deep border border-teal-deep/20">
@@ -76,11 +76,11 @@ export function SelectRolePage() {
           {/* Patient Role Card */}
           <div
             onClick={() => handleSelectRole("patient")}
-            className="group relative rounded-2xl border border-hairline bg-surface-card p-8 cursor-pointer transition-all duration-200 hover:border-ink hover:shadow-md flex flex-col justify-between space-y-6"
+            className="group relative vs-card p-8 cursor-pointer transition-all duration-200 hover:border-ink hover:shadow-md flex flex-col justify-between space-y-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="h-12 w-12 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+                <div className="h-12 w-12 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
                   <User className="h-6 w-6" strokeWidth={1.75} />
                 </div>
                 <span className="font-mono text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-indigo-thread/10 text-indigo-thread border border-indigo-thread/20">

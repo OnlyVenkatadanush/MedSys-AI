@@ -131,14 +131,14 @@ export const DoctorAnalyticsPage: React.FC = () => {
         meta="Real-time clinical metrics, patient risk distribution, treatment compliance, and consultation velocity."
         action={
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-xl border border-hairline bg-surface-card p-1 shadow-xs">
+            <div className="inline-flex vs-card p-1 shadow-xs">
               {(["week", "month", "quarter"] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTimeframe(t)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-all ${
                     timeframe === t
-                      ? "bg-teal-deep text-white shadow-xs"
+                      ? "bg-teal-deep text-on-accent shadow-xs"
                       : "text-stone hover:text-ink"
                   }`}
                 >
@@ -149,7 +149,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
             <button
               onClick={loadData}
               disabled={loading}
-              className="flex items-center gap-1.5 rounded-xl border border-hairline bg-surface-card px-3.5 py-2 text-xs font-medium text-ink transition-all hover:border-teal-deep hover:bg-teal-deep/5 active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1.5 vs-card px-3.5 py-2 text-xs font-medium text-ink transition-all hover:border-teal-deep hover:bg-teal-deep/5 active:scale-95 disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 text-teal-deep ${loading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
@@ -163,7 +163,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <motion.div
             whileHover={{ y: -2 }}
-            className="relative overflow-hidden rounded-2xl border border-hairline bg-surface-card p-5 shadow-xs"
+            className="relative overflow-hidden vs-card p-5 shadow-xs"
           >
             <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-teal-deep/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
@@ -183,12 +183,12 @@ export const DoctorAnalyticsPage: React.FC = () => {
 
           <motion.div
             whileHover={{ y: -2 }}
-            className="relative overflow-hidden rounded-2xl border border-hairline bg-surface-card p-5 shadow-xs"
+            className="relative overflow-hidden vs-card p-5 shadow-xs"
           >
             <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-sky-500/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
               <span className="font-mono text-[11px] uppercase tracking-wider text-stone">Consultations (7 Days)</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-300 dark:text-sky-400">
                 <Activity className="h-4 w-4" />
               </div>
             </div>
@@ -196,7 +196,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
               {data ? data.consultations_this_week : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-sky-600 font-semibold">This Week</span>
+              <span className="font-mono text-[11px] text-sky-300 font-semibold">This Week</span>
               <span className="text-[11px] text-stone">Completed</span>
             </div>
           </motion.div>
@@ -207,16 +207,16 @@ export const DoctorAnalyticsPage: React.FC = () => {
           >
             <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-amber-500/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-amber-600 dark:text-amber-400">Pending Lab Reviews</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-amber-300 dark:text-amber-400">Pending Lab Reviews</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-300 dark:text-amber-400">
                 <Clock className="h-4 w-4" />
               </div>
             </div>
-            <p className="font-display text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <p className="font-display text-3xl font-bold tracking-tight text-amber-300 dark:text-amber-400">
               {data ? data.pending_lab_reviews : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+              <span className="font-mono text-[11px] text-amber-300 dark:text-amber-400 font-semibold flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping" />
                 Sign-off Needed
               </span>
@@ -231,15 +231,15 @@ export const DoctorAnalyticsPage: React.FC = () => {
             <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/10 blur-xl pointer-events-none" />
             <div className="flex items-center justify-between mb-3">
               <span className="font-mono text-[11px] uppercase tracking-wider text-stone">Overall Panel Adherence</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300 dark:text-emerald-400">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             </div>
-            <p className="font-display text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <p className="font-display text-3xl font-bold tracking-tight text-emerald-300 dark:text-emerald-400">
               {data ? data.overall_adherence_rate : "—"}
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">High Compliance</span>
+              <span className="font-mono text-[11px] text-emerald-300 dark:text-emerald-400 font-semibold">High Compliance</span>
               <span className="text-[11px] text-stone">Rx Verified</span>
             </div>
           </motion.div>
@@ -248,7 +248,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
         {/* MAIN VISUAL CHARTS SECTION */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* DONUT CHART: PATIENT RISK DISTRIBUTION (5 COLS) */}
-          <div className="lg:col-span-5 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-5 vs-card p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-hairline/60 pb-3 mb-5">
                 <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
                 <div className="relative h-44 w-44 shrink-0 flex items-center justify-center">
                   <svg className="h-full w-full transform -rotate-90" viewBox="0 0 160 160">
-                    <circle cx="80" cy="80" r="65" fill="none" stroke="currentColor" strokeWidth="16" className="text-bg-mist" />
+                    <circle cx="80" cy="80" r="65" fill="none" stroke="currentColor" strokeWidth="16" className="text-on-accent" />
                     {donutSegments.map((seg, idx) => (
                       <circle
                         key={idx}
@@ -341,7 +341,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
           </div>
 
           {/* BAR CHART: WEEKLY CONSULTATION VELOCITY (7 COLS) */}
-          <div className="lg:col-span-7 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-7 vs-card p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-hairline/60 pb-3 mb-5">
                 <div className="flex items-center gap-2">
@@ -369,7 +369,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
                   return (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group relative">
                       {/* Tooltip on Hover */}
-                      <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-10 bg-ink text-surface-card text-[10px] font-mono py-1 px-2 rounded-lg shadow-md whitespace-nowrap">
+                      <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-10 bg-gradient-to-r from-teal-deep to-pulse-cyan text-surface-card text-[10px] font-mono py-1 px-2 rounded-lg shadow-md whitespace-nowrap">
                         {item.day}: {item.count} Consults
                       </div>
 
@@ -406,7 +406,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
         {/* BOTTOM ROW: CHRONIC PREVALENCE + ADHERENCE GAUGE */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* CHRONIC CONDITION PREVALENCE (7 COLS) */}
-          <div className="lg:col-span-7 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs">
+          <div className="lg:col-span-7 vs-card p-6 shadow-xs">
             <div className="flex items-center justify-between border-b border-hairline/60 pb-3 mb-5">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-teal-deep/10 text-teal-deep">
@@ -448,7 +448,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
           </div>
 
           {/* TREATMENT ADHERENCE & AGE DEMOGRAPHICS (5 COLS) */}
-          <div className="lg:col-span-5 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-5 vs-card p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-hairline/60 pb-3 mb-5">
                 <div className="flex items-center gap-2">
@@ -498,7 +498,7 @@ export const DoctorAnalyticsPage: React.FC = () => {
                       { group: "65+", count: 1 },
                     ]
                 ).map((demo, idx) => (
-                  <div key={idx} className="rounded-xl border border-hairline bg-surface-card p-2 text-center">
+                  <div key={idx} className="vs-card p-2 text-center">
                     <span className="block font-mono text-[10px] text-stone">{demo.group}</span>
                     <span className="font-mono text-sm font-bold text-ink">{demo.count} pts</span>
                   </div>

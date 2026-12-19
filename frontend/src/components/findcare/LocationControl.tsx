@@ -51,7 +51,7 @@ export function LocationControl({
         <button
           type="button"
           onClick={onClear}
-          className="flex items-center gap-1.5 rounded-full border border-teal-deep bg-teal-deep px-3.5 py-1.5 text-[13px] text-bg-mist transition-colors duration-150"
+          className="flex items-center gap-1.5 rounded-full border border-teal-deep bg-teal-deep px-3.5 py-1.5 text-[13px] text-on-accent transition-colors duration-150"
         >
           <LocateFixed className="h-3.5 w-3.5" strokeWidth={1.75} />
           Using your location

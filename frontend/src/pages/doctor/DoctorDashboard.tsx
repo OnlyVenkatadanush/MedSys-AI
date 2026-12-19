@@ -56,7 +56,7 @@ export const DoctorDashboard: React.FC = () => {
         action={
           <button
             onClick={() => setShowConsultModal(true)}
-            className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
+            className="rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
           >
             <span>+</span> Start Consultation
           </button>
@@ -65,7 +65,7 @@ export const DoctorDashboard: React.FC = () => {
 
       <div className="px-5 sm:px-8 space-y-6">
         {/* Active Patient Switcher Header Bar */}
-        <div className="rounded-2xl border border-hairline bg-surface-card p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="vs-card p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs uppercase tracking-wider text-stone font-semibold">Active Patient:</span>
             <select
@@ -90,7 +90,7 @@ export const DoctorDashboard: React.FC = () => {
         {/* Main Grid: Patients List & Medical Timeline */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Assigned Patients */}
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+          <div className="vs-card p-6 space-y-4">
             <h2 className="font-display text-lg tracking-tight text-ink flex items-center justify-between">
               <span>Assigned Patients</span>
               <span className="font-mono text-xs text-stone">({patients.length})</span>
@@ -131,7 +131,7 @@ export const DoctorDashboard: React.FC = () => {
           </div>
 
           {/* Right Column: Timeline & Consultation History */}
-          <div className="lg:col-span-2 rounded-2xl border border-hairline bg-surface-card p-6 space-y-6">
+          <div className="lg:col-span-2 vs-card p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-hairline pb-4">
               <div>
                 <h2 className="font-display text-xl tracking-tight text-ink">

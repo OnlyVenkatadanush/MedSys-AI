@@ -35,15 +35,16 @@ export default function Landing() {
   const activeRole = getActiveRoleOverride();
 
   return (
-    <div className="min-h-dvh bg-bg-mist text-ink font-sans flex flex-col justify-between">
+    <div className="relative min-h-dvh overflow-hidden bg-bg-mist text-ink font-sans flex flex-col justify-between">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-teal-deep/15 to-pulse-cyan/15 blur-3xl" aria-hidden="true" />
       {/* Header Bar */}
       <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-5 pt-6 sm:px-8">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-bg-mist">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-deep/30 bg-teal-deep/10 shadow-[0_0_24px_-6px_rgb(52_245_197/0.6)]">
             <ThreadMark />
           </span>
           <span className="font-display text-lg tracking-tight">
-            MedSys <span className="text-xs font-mono font-semibold text-teal-deep">2.0</span>
+            MedSys <span className="text-pulse text-xs font-bold">AI 2.0</span>
           </span>
         </div>
 
@@ -56,7 +57,7 @@ export default function Landing() {
           </Link>
           <Link
             to="/select-role"
-            className="rounded-full bg-ink px-4 py-2 text-xs font-medium text-bg-mist transition-opacity hover:opacity-90 shadow-xs"
+            className="vs-btn !px-4 !py-2 !text-xs"
           >
             Sign In / Portal Entry
           </Link>
@@ -71,13 +72,13 @@ export default function Landing() {
         animate="show"
       >
         <motion.div variants={item} className="relative space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-card px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+          <div className="vs-card inline-flex items-center gap-2 !rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
             <ShieldCheck className="h-3.5 w-3.5 text-teal-deep" />
             <span>Clinical Decision Support & Patient Care Platform</span>
           </div>
 
-          <h1 className="max-w-[18ch] font-display text-[42px] leading-[1.08] tracking-tight sm:text-[58px] text-ink">
-            Grounded clinical intelligence for doctors & patients.
+          <h1 className="max-w-[18ch] font-display text-[44px] font-bold leading-[1.05] tracking-tight sm:text-[64px] text-ink">
+            Grounded clinical <span className="text-pulse">intelligence</span> for doctors & patients.
           </h1>
 
           <p className="max-w-[48ch] text-base text-stone sm:text-lg leading-relaxed">
@@ -89,10 +90,10 @@ export default function Landing() {
             {/* Doctor Entry Button */}
             <Link
               to="/sign-in/doctor"
-              className="group rounded-2xl border border-hairline bg-surface-card p-4 hover:border-ink transition-all flex items-center justify-between gap-4 shadow-xs"
+              className="vs-card group p-4 hover:border-teal-deep/60 transition-all flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-ink text-bg-mist flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-pulse-cyan/15 text-pulse-cyan flex items-center justify-center">
                   <Stethoscope className="h-5 w-5" />
                 </div>
                 <div>
@@ -106,10 +107,10 @@ export default function Landing() {
             {/* Patient Entry Button */}
             <Link
               to="/sign-in/patient"
-              className="group rounded-2xl border border-hairline bg-surface-card p-4 hover:border-ink transition-all flex items-center justify-between gap-4 shadow-xs"
+              className="vs-card group p-4 hover:border-teal-deep/60 transition-all flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-teal-deep text-bg-mist flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-teal-deep/15 text-teal-deep flex items-center justify-center">
                   <User className="h-5 w-5" />
                 </div>
                 <div>
@@ -130,10 +131,10 @@ export default function Landing() {
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-2xl border border-hairline bg-surface-card p-6 flex flex-col justify-between space-y-4"
+              className="vs-card p-6 flex flex-col justify-between space-y-4 transition-transform hover:-translate-y-1"
             >
               <feature.icon
-                className="h-6 w-6 text-teal-deep"
+                className="h-7 w-7 text-teal-deep drop-shadow-[0_0_10px_rgb(52_245_197/0.6)]"
                 strokeWidth={1.75}
               />
               <div>
@@ -166,8 +167,8 @@ function ThreadMark() {
       />
       <defs>
         <linearGradient id="landingThreadGrad" x1="0" y1="0" x2="16" y2="0">
-          <stop offset="0%" stopColor="#5B5FEF" />
-          <stop offset="100%" stopColor="#2F6E68" />
+          <stop offset="0%" stopColor="#34f5c5" />
+          <stop offset="100%" stopColor="#38bdf8" />
         </linearGradient>
       </defs>
     </svg>

@@ -120,7 +120,7 @@ export const Appointments: React.FC = () => {
             className="rounded-2xl border border-teal-deep/30 bg-teal-deep/5 p-4 shadow-xs flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-deep text-white shrink-0">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-deep text-on-accent shrink-0">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
@@ -149,7 +149,7 @@ export const Appointments: React.FC = () => {
               onClick={() => setActiveTab("book")}
               className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                 activeTab === "book"
-                  ? "bg-teal-deep text-white shadow-xs"
+                  ? "bg-teal-deep text-on-accent shadow-xs"
                   : "border border-hairline bg-surface-card text-stone hover:text-ink"
               }`}
             >
@@ -161,7 +161,7 @@ export const Appointments: React.FC = () => {
               onClick={() => setActiveTab("my_appts")}
               className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                 activeTab === "my_appts"
-                  ? "bg-teal-deep text-white shadow-xs"
+                  ? "bg-teal-deep text-on-accent shadow-xs"
                   : "border border-hairline bg-surface-card text-stone hover:text-ink"
               }`}
             >
@@ -183,7 +183,7 @@ export const Appointments: React.FC = () => {
         {activeTab === "book" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* DOCTOR AVAILABILITY SCHEDULE (7 COLS) */}
-            <div className="lg:col-span-7 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs space-y-6">
+            <div className="lg:col-span-7 vs-card p-6 shadow-xs space-y-6">
               <div className="flex items-center justify-between border-b border-hairline/60 pb-4">
                 <div>
                   <h2 className="font-display text-base font-semibold text-ink">1. Select Appointment Date & Slot</h2>
@@ -213,7 +213,7 @@ export const Appointments: React.FC = () => {
                     max="2026-10-31"
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full rounded-xl border border-hairline bg-surface-card px-3.5 py-2 text-xs font-semibold text-ink focus:border-teal-deep focus:outline-none"
+                    className="w-full vs-card px-3.5 py-2 text-xs font-semibold text-ink focus:border-teal-deep focus:outline-none"
                   />
                 </div>
 
@@ -249,7 +249,7 @@ export const Appointments: React.FC = () => {
                           !isAvailable
                             ? "border-hairline bg-bg-mist/80 text-stone opacity-60 cursor-not-allowed"
                             : isSelected
-                            ? "border-teal-deep bg-teal-deep text-white shadow-xs scale-[1.02]"
+                            ? "border-teal-deep bg-teal-deep text-on-accent shadow-xs scale-[1.02]"
                             : "border-hairline bg-surface-card text-ink hover:border-teal-deep hover:bg-teal-deep/5"
                         }`}
                       >
@@ -276,7 +276,7 @@ export const Appointments: React.FC = () => {
             </div>
 
             {/* APPOINTMENT DETAILS FORM (5 COLS) */}
-            <div className="lg:col-span-5 rounded-2xl border border-hairline bg-surface-card p-6 shadow-xs flex flex-col justify-between">
+            <div className="lg:col-span-5 vs-card p-6 shadow-xs flex flex-col justify-between">
               <form onSubmit={handleSubmitRequest} className="space-y-4">
                 <div className="border-b border-hairline/60 pb-3">
                   <h2 className="font-display text-base font-semibold text-ink">2. Reason & Intake Notes</h2>
@@ -322,7 +322,7 @@ export const Appointments: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting || !selectedSlot || !reason.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-deep py-3 text-xs font-semibold text-white shadow-xs hover:bg-teal-700 active:scale-95 transition-all disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-deep py-3 text-xs font-semibold text-on-accent shadow-xs hover:bg-teal-700 active:scale-95 transition-all disabled:opacity-50"
                 >
                   {submitting ? (
                     <span>Submitting Request…</span>
@@ -345,7 +345,7 @@ export const Appointments: React.FC = () => {
           /* MY APPOINTMENTS LIST TABS */
           <div className="space-y-4">
             {loadingAppts ? (
-              <div className="rounded-2xl border border-hairline bg-surface-card p-12 text-center font-mono text-xs text-stone">
+              <div className="vs-card p-12 text-center font-mono text-xs text-stone">
                 Loading your appointments…
               </div>
             ) : patientAppts.length === 0 ? (
@@ -355,7 +355,7 @@ export const Appointments: React.FC = () => {
                 <p className="text-xs text-stone">You have not submitted any appointment requests yet.</p>
                 <button
                   onClick={() => setActiveTab("book")}
-                  className="rounded-full bg-teal-deep px-4 py-2 text-xs font-semibold text-white shadow-xs"
+                  className="rounded-full bg-teal-deep px-4 py-2 text-xs font-semibold text-on-accent shadow-xs"
                 >
                   Book New Appointment
                 </button>
@@ -385,12 +385,12 @@ export const Appointments: React.FC = () => {
                         <span
                           className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
                             isRequested
-                              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                              ? "bg-amber-500/15 text-amber-300 dark:text-amber-400 border border-amber-500/30"
                               : isConfirmed
-                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                              ? "bg-emerald-500/15 text-emerald-300 dark:text-emerald-400 border border-emerald-500/30"
                               : appt.status === "completed"
                               ? "bg-teal-deep/10 text-teal-deep"
-                              : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                              : "bg-rose-500/15 text-rose-300 dark:text-rose-400"
                           }`}
                         >
                           {isRequested ? "Pending Doctor Approval" : appt.status}
@@ -419,7 +419,7 @@ export const Appointments: React.FC = () => {
 
                       <div className="text-[11px] text-stone font-mono flex items-center justify-between border-t border-hairline/40 pt-2">
                         <span>Submitted: {new Date(appt.created_at).toLocaleDateString()}</span>
-                        {isRequested && <span className="text-amber-600 font-semibold">Doctor Reviewing</span>}
+                        {isRequested && <span className="text-amber-300 font-semibold">Doctor Reviewing</span>}
                       </div>
                     </div>
                   );

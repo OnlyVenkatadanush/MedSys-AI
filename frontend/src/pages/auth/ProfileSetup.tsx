@@ -110,9 +110,9 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={() => setRole("doctor")}
-          className="group text-left rounded-2xl border border-hairline bg-surface-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
+          className="group text-left vs-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
         >
-          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
             <Stethoscope className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
@@ -128,9 +128,9 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={() => setRole("patient")}
-          className="group text-left rounded-2xl border border-hairline bg-surface-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
+          className="group text-left vs-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
         >
-          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
             <User className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
@@ -209,7 +209,7 @@ function BackAndSubmit({ onBack, submitting, label }: { onBack: () => void; subm
       <button
         type="submit"
         disabled={submitting}
-        className="flex-1 rounded-xl bg-ink py-3 text-xs font-mono text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
+        className="flex-1 rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan py-3 text-xs font-mono text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {submitting ? "Saving…" : label}
       </button>
@@ -242,7 +242,7 @@ function DoctorForm({
 
   return (
     <form
-      className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4"
+      className="vs-card p-6 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({
@@ -313,7 +313,7 @@ function PatientForm({
 
   return (
     <form
-      className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4"
+      className="vs-card p-6 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({
