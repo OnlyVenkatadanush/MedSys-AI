@@ -138,7 +138,7 @@ export default function Profile() {
   // RENDER DOCTOR PROFILE
   if (isDoctor) {
     return (
-      <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
+      <div className="w-full pt-6">
         <PageHeader
           eyebrow="Doctor Credentials & Practice Passport"
           title="Clinical Profile"

@@ -121,7 +121,7 @@ export const DoctorProfileView: React.FC<DoctorProfileViewProps> = ({
   ];
 
   return (
-    <div className="space-y-6 pb-20 pt-8">
+    <div className="space-y-6 px-5 pb-20 pt-8 sm:px-8">
       {/* HERO */}
       <div className="vs-card relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-r from-pulse-cyan/20 via-teal-deep/15 to-transparent" aria-hidden="true" />
