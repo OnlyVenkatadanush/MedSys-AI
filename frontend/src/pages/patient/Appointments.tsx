@@ -24,12 +24,16 @@ import {
   Sparkles,
 } from "lucide-react";
 
+/** Local-time YYYY-MM-DD (toISOString would shift the day for users ahead of/behind UTC). */
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export const Appointments: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [doctors, setDoctors] = useState<MyDoctor[]>([]);
   const [doctorsLoaded, setDoctorsLoaded] = useState<boolean>(false);
   const [doctorId, setDoctorId] = useState<string>(searchParams.get("doctor") || "");
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDate] = useState<string>(isoDate(new Date()));
   const [availability, setAvailability] = useState<DoctorAvailabilityData | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [reason, setReason] = useState<string>("");
@@ -257,8 +261,8 @@ export const Appointments: React.FC = () => {
                   </label>
                   <input
                     type="date"
-                    min="2026-08-28"
-                    max="2026-10-31"
+                    min={isoDate(new Date())}
+                    max={isoDate(new Date(new Date().setFullYear(new Date().getFullYear() + 1)))}
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
                     className="w-full vs-card px-3.5 py-2 text-xs font-semibold text-ink focus:border-teal-deep focus:outline-none"
