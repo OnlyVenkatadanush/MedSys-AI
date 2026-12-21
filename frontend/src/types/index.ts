@@ -309,6 +309,8 @@ export interface ChatMessage {
   quickOptions?: string[];
   isRedFlag?: boolean;
   adapter_used?: string;
+  adapter_explicit?: boolean;
+  adapter_live?: boolean;
   sources?: ChatSource[];
   created_at?: string;
   createdAt?: string;

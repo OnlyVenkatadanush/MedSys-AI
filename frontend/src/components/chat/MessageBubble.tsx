@@ -76,6 +76,14 @@ export function MessageBubble({
             <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-teal-deep/30 bg-teal-deep/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-deep">
               <Zap className="h-3 w-3" strokeWidth={2.2} />
               <span>{message.adapter_used} Adapter</span>
+              {message.adapter_explicit && message.adapter_live === false && (
+                <span
+                  className="font-normal text-stone"
+                  title="The adapter server did not respond, so the base MedGemma model answered with this specialty's guidance."
+                >
+                  (base model fallback)
+                </span>
+              )}
             </div>
           )}
 

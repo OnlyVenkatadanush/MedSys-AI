@@ -287,6 +287,8 @@ async def post_session_message(
             "createdAt": _now(),
             "isRedFlag": True,
             "adapter_used": adapter_label,
+            "adapter_explicit": is_explicit_adapter,
+            "adapter_live": False,
         }
         db.chat_messages.insert_one({**assistant_message})
         await _remember_message(session_id, "assistant", escalation_text, user_id)
@@ -540,6 +542,8 @@ async def post_session_message(
         "content": reply_text,
         "createdAt": _now(),
         "adapter_used": adapter_label,
+        "adapter_explicit": is_explicit_adapter,
+        "adapter_live": bool(remote_reply),
         **({"quickOptions": opts} if opts else {}),
     }
     db.chat_messages.insert_one({**assistant_message})

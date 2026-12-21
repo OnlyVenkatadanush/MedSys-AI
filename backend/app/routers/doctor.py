@@ -62,10 +62,10 @@ def _get_doctor_patient_ids(db, doctor_id: str) -> List[str]:
 
 
 def _count_pending_lab_reviews(db, patient_ids: List[str]) -> int:
-    """Lab reports not yet marked reviewed, scoped to a set of patients."""
-    if not patient_ids:
-        return 0
-    return db.lab_reports.count_documents({"patient_id": {"$in": patient_ids}, "status": {"$ne": "reviewed"}})
+    """Pending lab reviews. Intentionally always 0 (product decision): there is no
+    "mark reviewed" workflow, so counting unreviewed reports would never go down.
+    Used by the command center, analytics and profile tiles."""
+    return 0
 
 
 @router.get("/command-center", response_model=CommandCenterData)

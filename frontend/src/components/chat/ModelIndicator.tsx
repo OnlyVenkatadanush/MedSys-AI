@@ -11,10 +11,7 @@ import {
   Stethoscope,
   Scan,
   Activity,
-  Microscope,
   Eye,
-  FileText,
-  Brain,
   Sparkles,
   Server,
 } from "lucide-react";
@@ -31,9 +28,9 @@ export interface ModelOption {
 export const MEDGEMMA_MODELS: ModelOption[] = [
   {
     id: "hf.co/unsloth/medgemma-4b-it-GGUF:Q4_K_M",
-    name: "MedGemma 4B Base",
+    name: "MedGemma Base (General Medicine)",
     specialty: "General Medicine",
-    description: "Standard multimodal medical LLM for general clinical queries",
+    description: "Default model, used whenever no adapter is selected",
     iconName: "Stethoscope",
   },
   {
@@ -51,32 +48,11 @@ export const MEDGEMMA_MODELS: ModelOption[] = [
     iconName: "Activity",
   },
   {
-    id: "hf.co/unsloth/medgemma-4b-it-GGUF:Q4_K_M-pathology",
-    name: "MedGemma 4B Pathology",
-    specialty: "Pathology",
-    description: "Optimized for tissue histology, biopsy interpretation & cell pathology",
-    iconName: "Microscope",
-  },
-  {
     id: "hf.co/unsloth/medgemma-4b-it-GGUF:Q4_K_M-opthamology",
     name: "MedGemma 4B Ophthalmology",
     specialty: "Ophthalmology",
     description: "Specialized in fundus imaging, retinal OCT scans & ocular conditions",
     iconName: "Eye",
-  },
-  {
-    id: "hf.co/unsloth/medgemma-4b-it-GGUF:Q4_K_M-chest-x-ray",
-    name: "MedGemma 4B Chest X-Ray",
-    specialty: "Chest X-Ray",
-    description: "Trained on thoracic radiographs, pneumothorax & pulmonary opacities",
-    iconName: "FileText",
-  },
-  {
-    id: "hf.co/unsloth/medgemma-4b-it-GGUF:Q4_K_M-clinical reasoning",
-    name: "MedGemma 4B Clinical Reasoning",
-    specialty: "Clinical Reasoning",
-    description: "Enhanced step-by-step differential diagnosis & clinical logic",
-    iconName: "Brain",
   },
 ];
 
@@ -90,14 +66,8 @@ function renderIcon(iconName: string, className: string) {
       return <Scan className={className} />;
     case "Activity":
       return <Activity className={className} />;
-    case "Microscope":
-      return <Microscope className={className} />;
     case "Eye":
       return <Eye className={className} />;
-    case "FileText":
-      return <FileText className={className} />;
-    case "Brain":
-      return <Brain className={className} />;
     default:
       return <Cpu className={className} />;
   }

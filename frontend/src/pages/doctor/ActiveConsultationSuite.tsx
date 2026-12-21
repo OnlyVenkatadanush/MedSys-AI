@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { PageHeader } from "@/components/PageHeader";
 import { FormattedText } from "@/components/FormattedText";
+import { Markdown } from "@/components/chat/Markdown";
 import {
   fetchPatientOverview,
   fetchLabTrends,
@@ -663,12 +664,13 @@ export const ActiveConsultationSuite: React.FC = () => {
                   </div>
 
                   {/* RICH FORMATTED CLINICAL SUMMARY BOX */}
-                  <div className="vs-card p-4 text-xs text-ink max-h-48 overflow-y-auto space-y-2 leading-relaxed">
+                  <div className="vs-card p-4 text-xs text-ink max-h-80 overflow-y-auto space-y-2 leading-relaxed">
                     <span className="font-mono text-[10px] uppercase font-bold text-stone block">AI Clinical Decision Summary</span>
-                    <p className="whitespace-pre-line text-xs font-sans text-ink/90">
-                      {session?.ai_suggestions?.clinical_summary ||
-                        `Patient presents with fever and dry cough. Differential diagnoses suggest acute viral respiratory infection. Recommend symptom management and follow-up.`}
-                    </p>
+                    {session?.ai_suggestions?.clinical_summary ? (
+                      <Markdown content={session.ai_suggestions.clinical_summary} />
+                    ) : (
+                      <p className="text-xs text-stone">No AI summary yet. Add symptoms or vitals and run AI assist.</p>
+                    )}
                   </div>
                 </div>
 

@@ -70,6 +70,10 @@ class ChatMessage(BaseModel):
     isRedFlag: bool | None = None
     quickOptions: list[str] | None = None
     adapter_used: str | None = None
+    # True when the user picked the adapter with an @tag (not auto-detected)
+    adapter_explicit: bool | None = None
+    # True when the remote adapter produced the answer; False when the base model answered
+    adapter_live: bool | None = None
 
 
 class ChatSession(BaseModel):

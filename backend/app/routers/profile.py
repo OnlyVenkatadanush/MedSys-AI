@@ -121,8 +121,22 @@ async def get_profile(user_id: str = Depends(require_clerk_auth)) -> dict:
         {"name": m["name"].capitalize(), "dosage": m.get("dosage", "")} for m in graph_medications
     )
 
+    # Doctor-prescribed medicines live in `prescriptions`, not in the profile,
+    # so merge the patient's active prescriptions in (first, so the doctor's
+    # dosage wins when the same drug was also self-reported).
+    prescribed: list[dict] = []
+    pat_row = db.patients.find_one({"$or": [{"id": user_id}, {"clerk_id": user_id}]}, {"_id": 0, "id": 1})
+    if pat_row:
+        for rx in db.prescriptions.find({"patient_id": pat_row["id"], "status": "active"}, {"_id": 0}):
+            name = (rx.get("medication_name") or "").strip()
+            if name:
+                dose = " ".join(p for p in [rx.get("dosage", ""), rx.get("frequency", "")] if p).strip()
+                prescribed.append({"name": name, "dosage": dose})
+
     profile["conditions"] = _dedupe_conditions(profile.get("conditions", []), extracted_conditions)
-    profile["medications"] = _dedupe_medications(profile.get("medications", []), extracted_medications)
+    profile["medications"] = _dedupe_medications(
+        [*prescribed, *profile.get("medications", [])], extracted_medications
+    )
     return profile
 
 
