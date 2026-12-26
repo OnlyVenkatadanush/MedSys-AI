@@ -114,7 +114,7 @@ export default function FindCare() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-[calc(100dvh-4rem)] flex-col">
       <PageHeader eyebrow="Find Care" title="Nearby facilities" />
 
       <div className="flex flex-col gap-3 px-5 pt-5 sm:px-8">

@@ -38,6 +38,7 @@ from app.models_v2 import (
     VoiceParseIn,
     WhatsNewChanges,
 )
+from app.services import care_record_service as crs
 from app.services.audit_service import log_audit_event
 from app.services.clerk_auth import AuthenticatedUser, require_role, verify_patient_access
 from app.services.doctor_ai_service import generate_doctor_ai_support
@@ -61,10 +62,10 @@ def _get_doctor_patient_ids(db, doctor_id: str) -> List[str]:
 
 
 def _count_pending_lab_reviews(db, patient_ids: List[str]) -> int:
-    """Lab reports not yet marked reviewed, scoped to a set of patients."""
-    if not patient_ids:
-        return 0
-    return db.lab_reports.count_documents({"patient_id": {"$in": patient_ids}, "status": {"$ne": "reviewed"}})
+    """Pending lab reviews. Intentionally always 0 (product decision): there is no
+    "mark reviewed" workflow, so counting unreviewed reports would never go down.
+    Used by the command center, analytics and profile tiles."""
+    return 0
 
 
 @router.get("/command-center", response_model=CommandCenterData)
@@ -1008,6 +1009,41 @@ async def finalize_consultation_session(
             "status": "active",
             "created_at": now,
         })
+        crs.mirror(
+            patient_id=c_dict["patient_id"], record_type="prescription",
+            payload={
+                "medication_name": rx.medication_name, "dosage": rx.dosage,
+                "frequency": rx.frequency, "duration_days": rx.duration_days,
+                "instructions": rx.instructions, "consultation_id": session_id,
+                "doctor_name": doctor_name,
+            },
+            source_collection="prescriptions", source_id=rx_id,
+            created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+        )
+
+    crs.mirror(
+        patient_id=c_dict["patient_id"], record_type="doctor_note",
+        payload={
+            "diagnosis": payload.doctor_diagnosis, "notes": payload.doctor_notes,
+            "doctor_name": doctor_name,
+        },
+        source_collection="consultations", source_id=session_id,
+        created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+    )
+    if payload.diet_recommendations:
+        crs.mirror(
+            patient_id=c_dict["patient_id"], record_type="diet_advice",
+            payload={"recommendations": payload.diet_recommendations, "doctor_name": doctor_name},
+            source_collection="patient_diet", source_id=session_id,
+            created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+        )
+    if payload.follow_up_date and payload.follow_up_date.lower().strip() not in ["none", "prn", "n/a", ""]:
+        crs.mirror(
+            patient_id=c_dict["patient_id"], record_type="follow_up",
+            payload={"date": payload.follow_up_date, "doctor_name": doctor_name},
+            source_collection="appointments", source_id=f"followup_{session_id}",
+            created_by_role="doctor", created_by_id=user.user_id, doctor_id=user.user_id,
+        )
 
     # Save diet recommendations to patient_diet collection for patient portal sync
     if payload.diet_recommendations:

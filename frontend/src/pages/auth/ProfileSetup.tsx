@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useAuth, useClerk, useUser } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 import { Stethoscope, User, ArrowRight, ArrowLeft, AlertCircle, LogOut } from "lucide-react";
 import { API_BASE_URL, setActiveRoleOverride, setDemoAuthenticated } from "@/services/client";
 
@@ -12,27 +13,18 @@ import { API_BASE_URL, setActiveRoleOverride, setDemoAuthenticated } from "@/ser
  * /api/auth/register-doctor or /api/auth/register-patient — after which
  * ProtectedLayout re-renders the normal app.
  */
-function preselectedRole(): "doctor" | "patient" | null {
-  // Whichever role card the user clicked on /select-role (or the role
-  // segment of the /sign-in|/sign-up URL they landed on) is already saved
-  // here before Clerk auth even runs — see SelectRolePage/RoleLoginPage.
-  // Reusing it here means a brand-new Clerk sign-in goes straight to the
-  // correct registration form instead of asking "doctor or patient?" a
-  // second time.
-  try {
-    const stored = localStorage.getItem("medsys_role");
-    return stored === "doctor" || stored === "patient" ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
-export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
+export function ProfileSetup({
+  onComplete,
+  initialRole = null,
+}: {
+  onComplete: (role: "doctor" | "patient") => void;
+  initialRole?: "doctor" | "patient" | null;
+}) {
   const { getToken } = useAuth();
   const { user } = useUser();
   const { signOut } = useClerk();
   const navigate = useNavigate();
-  const [role, setRole] = useState<"doctor" | "patient" | null>(preselectedRole);
+  const [role, setRole] = useState<"doctor" | "patient" | null>(initialRole); // asked after sign-in unless a role was requested explicitly
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,13 +35,13 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
       localStorage.removeItem("medsys_role");
     } catch {}
     await signOut();
-    navigate("/select-role", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const defaultName = user?.fullName || "";
   const defaultEmail = user?.primaryEmailAddress?.emailAddress || "";
 
-  const submit = async (path: string, body: Record<string, unknown>) => {
+  const submit = async (path: string, body: Record<string, unknown>, chosen: "doctor" | "patient") => {
     setSubmitting(true);
     setError(null);
     try {
@@ -64,9 +56,13 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || "Registration failed.");
+        const d = err.detail;
+        const msg = Array.isArray(d)
+          ? d.map((x: { loc?: unknown[]; msg?: string }) => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; ")
+          : typeof d === "string" ? d : "";
+        throw new Error(msg || `Registration failed (HTTP ${res.status}).`);
       }
-      onComplete();
+      onComplete(chosen);
     } catch (e: any) {
       setError(e.message || "Registration failed.");
     } finally {
@@ -83,7 +79,7 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
           submitting={submitting}
           error={error}
           onBack={() => setRole(null)}
-          onSubmit={(body) => submit("/api/auth/register-doctor", body)}
+          onSubmit={(body) => submit("/api/auth/register-doctor", body, "doctor")}
         />
       </SetupShell>
     );
@@ -98,7 +94,7 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
           submitting={submitting}
           error={error}
           onBack={() => setRole(null)}
-          onSubmit={(body) => submit("/api/auth/register-patient", body)}
+          onSubmit={(body) => submit("/api/auth/register-patient", body, "patient")}
         />
       </SetupShell>
     );
@@ -110,9 +106,9 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={() => setRole("doctor")}
-          className="group text-left rounded-2xl border border-hairline bg-surface-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
+          className="group text-left vs-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
         >
-          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
             <Stethoscope className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
@@ -128,9 +124,9 @@ export function ProfileSetup({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={() => setRole("patient")}
-          className="group text-left rounded-2xl border border-hairline bg-surface-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
+          className="group text-left vs-card p-6 transition-all hover:border-ink hover:shadow-md space-y-3"
         >
-          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-ink group-hover:text-bg-mist transition-colors">
+          <div className="h-11 w-11 rounded-xl bg-ink/5 border border-hairline flex items-center justify-center text-ink group-hover:bg-gradient-to-r from-teal-deep to-pulse-cyan group-hover:text-on-accent transition-colors">
             <User className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
@@ -159,25 +155,19 @@ function SetupShell({
   onSignOut: () => void;
 }) {
   return (
-    <div className="min-h-dvh bg-bg-mist text-ink flex items-center justify-center p-6 font-sans">
-      <div className="w-full max-w-xl space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="font-display text-2xl sm:text-3xl tracking-tight text-ink">{title}</h1>
-          <p className="text-stone text-sm">{subtitle}</p>
-        </div>
-        {children}
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-stone hover:text-clay-alert transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Not you? Sign out
-          </button>
-        </div>
+    <AuthFrame title={title} subtitle={subtitle} wide>
+      {children}
+      <div className="mt-8 text-center">
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-stone hover:text-clay-alert transition-colors"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Not you? Sign out
+        </button>
       </div>
-    </div>
+    </AuthFrame>
   );
 }
 
@@ -209,7 +199,7 @@ function BackAndSubmit({ onBack, submitting, label }: { onBack: () => void; subm
       <button
         type="submit"
         disabled={submitting}
-        className="flex-1 rounded-xl bg-ink py-3 text-xs font-mono text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
+        className="flex-1 rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan py-3 text-xs font-mono text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {submitting ? "Saving…" : label}
       </button>
@@ -242,7 +232,7 @@ function DoctorForm({
 
   return (
     <form
-      className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4"
+      className="vs-card p-6 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({
@@ -313,7 +303,7 @@ function PatientForm({
 
   return (
     <form
-      className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4"
+      className="vs-card p-6 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({

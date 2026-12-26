@@ -1,3 +1,4 @@
+import { formatAppointment } from "@/lib/appointmentDate";
 import React, { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { fetchDoctorAppointments, processAppointmentAction } from "@/services/clinicalService";
@@ -80,7 +81,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                   activeTab === tab.id
-                    ? "bg-teal-deep text-white shadow-xs"
+                    ? "bg-teal-deep text-on-accent shadow-xs"
                     : "border border-hairline bg-surface-card text-stone hover:text-ink hover:bg-bg-mist"
                 }`}
               >
@@ -90,7 +91,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                     className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
                       activeTab === "requested"
                         ? "bg-white/20 text-white"
-                        : "bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold"
+                        : "bg-amber/15 text-amber dark:text-amber font-bold"
                     }`}
                   >
                     {appointments.filter((a) => a.status === "requested").length}
@@ -107,7 +108,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
 
         {/* APPOINTMENT LIST */}
         {loading ? (
-          <div className="rounded-2xl border border-hairline bg-surface-card p-12 text-center font-mono text-xs text-stone">
+          <div className="vs-card p-12 text-center font-mono text-xs text-stone">
             Loading appointment schedule…
           </div>
         ) : appointments.length === 0 ? (
@@ -135,7 +136,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                     exit={{ opacity: 0, scale: 0.95 }}
                     className={`relative rounded-2xl border bg-surface-card p-6 shadow-xs flex flex-col justify-between space-y-4 transition-all ${
                       isRequested
-                        ? "border-amber-500/30 ring-1 ring-amber-500/10"
+                        ? "border-amber/30 ring-1 ring-amber/10"
                         : isConfirmed
                         ? "border-teal-deep/30"
                         : "border-hairline"
@@ -157,12 +158,12 @@ export const DoctorAppointmentsPage: React.FC = () => {
                         <span
                           className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
                             isRequested
-                              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                              ? "bg-amber/15 text-amber dark:text-amber border border-amber/30"
                               : isConfirmed
-                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                              ? "bg-teal-deep/15 text-teal-deep dark:text-teal-deep border border-teal-deep/30"
                               : appt.status === "completed"
                               ? "bg-teal-deep/10 text-teal-deep"
-                              : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                              : "bg-clay-alert/15 text-clay-alert dark:text-clay-alert"
                           }`}
                         >
                           {appt.status}
@@ -174,13 +175,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                         <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                           <Clock className="h-4 w-4 text-teal-deep" />
                           <span>
-                            {new Date(appt.appointment_date || appt.date_time || Date.now()).toLocaleString("en-US", {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                            })}
+                            {formatAppointment(appt.appointment_date || appt.date_time)}
                           </span>
                         </div>
 
@@ -206,7 +201,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                         <div className="flex items-center gap-2 w-full">
                           <button
                             onClick={() => handleAction(appt.id, "confirm")}
-                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all"
+                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-deep active:scale-95 transition-all"
                           >
                             <Check className="h-4 w-4" />
                             <span>Accept & Confirm</span>
@@ -214,7 +209,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
 
                           <button
                             onClick={() => setDeclineModalId(appt.id)}
-                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-50/10 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all"
+                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-clay-alert/30 bg-clay-alert/10 px-4 py-2 text-xs font-semibold text-clay-alert dark:text-clay-alert hover:bg-clay-alert/20 active:scale-95 transition-all"
                           >
                             <X className="h-4 w-4" />
                             <span>Decline Request</span>
@@ -226,7 +221,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
                         <div className="flex items-center gap-2 w-full">
                           <button
                             onClick={() => navigate(`/doctor/patient/${appt.patient_id}`)}
-                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-700 active:scale-95 transition-all"
+                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-teal-deep px-4 py-2 text-xs font-semibold text-on-accent shadow-xs hover:bg-teal-deep active:scale-95 transition-all"
                           >
                             <Stethoscope className="h-4 w-4" />
                             <span>Start Consultation</span>
@@ -234,9 +229,9 @@ export const DoctorAppointmentsPage: React.FC = () => {
 
                           <button
                             onClick={() => handleAction(appt.id, "complete")}
-                            className="flex items-center justify-center gap-1 rounded-xl border border-hairline bg-surface-card px-3.5 py-2 text-xs font-medium text-stone hover:text-ink hover:bg-bg-mist active:scale-95 transition-all"
+                            className="flex items-center justify-center gap-1 vs-card px-3.5 py-2 text-xs font-medium text-stone hover:text-ink hover:bg-bg-mist active:scale-95 transition-all"
                           >
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                            <CheckCircle2 className="h-4 w-4 text-teal-deep" />
                             <span>Mark Complete</span>
                           </button>
                         </div>
@@ -266,8 +261,8 @@ export const DoctorAppointmentsPage: React.FC = () => {
       {/* DECLINE REASON MODAL */}
       {declineModalId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface-card p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3 text-rose-500">
+          <div className="w-full max-w-md vs-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-clay-alert">
               <AlertCircle className="h-6 w-6 shrink-0" />
               <h3 className="text-lg font-semibold text-ink">Decline Appointment Request</h3>
             </div>
@@ -290,7 +285,7 @@ export const DoctorAppointmentsPage: React.FC = () => {
               </button>
               <button
                 onClick={() => handleAction(declineModalId, "decline")}
-                className="rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-md hover:bg-rose-700 active:scale-95 transition-all"
+                className="rounded-full bg-clay-alert px-4 py-2 text-xs font-semibold text-white shadow-md hover:bg-clay-alert active:scale-95 transition-all"
               >
                 Confirm Decline
               </button>

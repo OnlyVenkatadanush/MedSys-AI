@@ -74,24 +74,24 @@ export const MyPatients: React.FC = () => {
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-stone" />
             <input
               type="text"
-              placeholder="Search patients by name or ID (e.g. John, pat_01)..."
+              placeholder="Search patients by name or ID ..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full rounded-xl border border-hairline bg-surface-card py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-stone/60 outline-none focus:border-teal-deep"
+              className="w-full vs-card py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-stone/60 outline-none focus:border-teal-deep"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setShowLinkModal(true)}
-              className="flex-1 sm:flex-none rounded-xl border border-hairline bg-surface-card px-5 py-2.5 text-xs font-mono text-ink hover:border-teal-deep hover:text-teal-deep transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="flex-1 sm:flex-none vs-card px-5 py-2.5 text-xs font-mono text-ink hover:border-teal-deep hover:text-teal-deep transition-colors flex items-center justify-center gap-2 shadow-xs"
             >
               <Link2 className="h-4 w-4" />
               <span>Link Existing Patient</span>
             </button>
             <button
               onClick={() => navigate("/doctor/add-patient")}
-              className="flex-1 sm:flex-none rounded-xl bg-ink px-5 py-2.5 text-xs font-mono text-bg-mist hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-xs"
+              className="flex-1 sm:flex-none rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan px-5 py-2.5 text-xs font-mono text-on-accent hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-xs"
             >
               <UserPlus className="h-4 w-4" />
               <span>+ Add Patient Wizard</span>
@@ -110,7 +110,7 @@ export const MyPatients: React.FC = () => {
           {patients.map((pat) => (
             <div
               key={pat.id}
-              className="rounded-2xl border border-hairline bg-surface-card p-5 space-y-4 shadow-xs flex flex-col justify-between"
+              className="vs-card p-5 space-y-4 shadow-xs flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -143,7 +143,7 @@ export const MyPatients: React.FC = () => {
       {/* Link Existing Patient Modal */}
       {showLinkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-hairline bg-surface-card p-6 shadow-xl space-y-5">
+          <div className="w-full max-w-sm vs-card p-6 shadow-xl space-y-5">
             <div className="flex items-center justify-between border-b border-hairline pb-3">
               <div className="flex items-center gap-2">
                 <Link2 className="h-4 w-4 text-teal-deep" />
@@ -196,7 +196,7 @@ export const MyPatients: React.FC = () => {
                 <button
                   type="submit"
                   disabled={linking}
-                  className="rounded-xl bg-teal-deep px-5 py-2 text-xs font-medium text-bg-mist shadow-xs hover:bg-teal-deep/90 disabled:opacity-50"
+                  className="rounded-xl bg-teal-deep px-5 py-2 text-xs font-medium text-on-accent shadow-xs hover:bg-teal-deep/90 disabled:opacity-50"
                 >
                   {linking ? "Linking..." : "Link Patient"}
                 </button>

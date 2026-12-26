@@ -138,7 +138,7 @@ function TomTomMapView({
     Object.values(markersRef.current).forEach((m) => m.remove());
     markersRef.current = {};
     facilities.forEach((f) => {
-      const marker = new Marker({ color: "#2F6E68" })
+      const marker = new Marker({ color: "#8b5cf6" })
         .setLngLat([f.lng, f.lat])
         .addTo(map.mapLibreMap);
       marker.getElement().addEventListener("click", () => onSelect(f.id));
@@ -253,7 +253,7 @@ function PlaceholderMap({
   return (
     <div
       className={[
-        "relative h-full w-full overflow-hidden bg-[#E6E3DA]",
+        "relative h-full w-full overflow-hidden bg-surface-card",
         pinMode ? "cursor-crosshair" : "",
       ].join(" ")}
       onClick={handleContainerClick}
@@ -262,7 +262,7 @@ function PlaceholderMap({
         className="absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            "linear-gradient(#DCD8CE 1px, transparent 1px), linear-gradient(90deg, #DCD8CE 1px, transparent 1px)",
+            "linear-gradient(#2b2152 1px, transparent 1px), linear-gradient(90deg, #2b2152 1px, transparent 1px)",
           backgroundSize: "32px 32px",
         }}
         aria-hidden="true"
@@ -303,12 +303,12 @@ function PlaceholderMap({
               className={[
                 "flex h-3 w-3 rounded-full ring-4 transition-all duration-150",
                 isSelected
-                  ? "bg-clay-alert ring-[#B5502E]/20 scale-125"
-                  : "bg-teal-deep ring-[#2F6E68]/15",
+                  ? "bg-clay-alert ring-[#ff6b81]/20 scale-125"
+                  : "bg-teal-deep ring-[#8b5cf6]/15",
               ].join(" ")}
             />
             {isSelected && (
-              <span className="absolute left-1/2 top-full mt-1.5 w-max max-w-[160px] -translate-x-1/2 rounded-md bg-ink px-2 py-1 text-[11px] text-bg-mist">
+              <span className="absolute left-1/2 top-full mt-1.5 w-max max-w-[160px] -translate-x-1/2 rounded-md bg-gradient-to-r from-teal-deep to-pulse-cyan px-2 py-1 text-[11px] text-on-accent">
                 {f.name}
               </span>
             )}

@@ -104,7 +104,7 @@ export default function MyData() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 rounded-full bg-teal-deep px-4 py-2 text-[13px] font-medium text-bg-mist transition-opacity hover:opacity-90"
+            className="flex items-center gap-1.5 rounded-full bg-teal-deep px-4 py-2 text-[13px] font-medium text-on-accent transition-opacity hover:opacity-90"
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
             New

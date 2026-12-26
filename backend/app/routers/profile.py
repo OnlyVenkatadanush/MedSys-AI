@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.db import get_doctor_db, get_patient_db
 from app.models import DoctorProfileRecord, ProfileIn, ProfileRecord
+from app.services import care_record_service as crs
 from app.services import model_router, supermemory_client
 from app.services.mock_data import DEFAULT_DOCTOR_PROFILE, DEFAULT_PROFILE
 from app.services.clerk_auth import require_clerk_auth
@@ -120,8 +121,22 @@ async def get_profile(user_id: str = Depends(require_clerk_auth)) -> dict:
         {"name": m["name"].capitalize(), "dosage": m.get("dosage", "")} for m in graph_medications
     )
 
+    # Doctor-prescribed medicines live in `prescriptions`, not in the profile,
+    # so merge the patient's active prescriptions in (first, so the doctor's
+    # dosage wins when the same drug was also self-reported).
+    prescribed: list[dict] = []
+    pat_row = db.patients.find_one({"$or": [{"id": user_id}, {"clerk_id": user_id}]}, {"_id": 0, "id": 1})
+    if pat_row:
+        for rx in db.prescriptions.find({"patient_id": pat_row["id"], "status": "active"}, {"_id": 0}):
+            name = (rx.get("medication_name") or "").strip()
+            if name:
+                dose = " ".join(p for p in [rx.get("dosage", ""), rx.get("frequency", "")] if p).strip()
+                prescribed.append({"name": name, "dosage": dose})
+
     profile["conditions"] = _dedupe_conditions(profile.get("conditions", []), extracted_conditions)
-    profile["medications"] = _dedupe_medications(profile.get("medications", []), extracted_medications)
+    profile["medications"] = _dedupe_medications(
+        [*prescribed, *profile.get("medications", [])], extracted_medications
+    )
     return profile
 
 
@@ -152,7 +167,46 @@ def save_profile(body: ProfileIn, user_id: str = Depends(require_clerk_auth)) ->
             }
         },
     )
+    _mirror_profile(user_id, record)
     return record
+
+
+def _mirror_profile(user_id: str, record: dict) -> None:
+    """Mirror patient-entered medications/conditions into care_records; items
+    the patient removed are marked stopped/resolved rather than deleted."""
+    try:
+        for kind, rtype, items, inactive in (
+            ("med", "self_reported_med", record.get("medications", []), "stopped"),
+            ("cond", "condition", record.get("conditions", []), "resolved"),
+        ):
+            seen = set()
+            for item in items:
+                name = (item.get("name") if isinstance(item, dict) else str(item)) or ""
+                if not name.strip():
+                    continue
+                sid = f"{user_id}:{kind}:{name.strip().lower()}"
+                seen.add(sid)
+                payload = (
+                    {"name": name, "dosage": item.get("dosage", "")}
+                    if isinstance(item, dict) else {"name": name}
+                )
+                crs.mirror(
+                    patient_id=user_id, record_type=rtype, payload=payload,
+                    source_collection="profiles", source_id=sid,
+                    created_by_role="patient", created_by_id=user_id,
+                )
+                get_patient_db().care_records.update_one(
+                    {"source.collection": "profiles", "source.id": sid}, {"$set": {"status": "active"}}
+                )
+            get_patient_db().care_records.update_many(
+                {
+                    "patient_id": user_id, "type": rtype, "source.collection": "profiles",
+                    "source.id": {"$nin": list(seen)}, "status": "active",
+                },
+                {"$set": {"status": inactive}},
+            )
+    except Exception as exc:
+        print(f"[care_records] profile mirror failed: {exc}")
 
 
 # Doctor-authored profile (bio, specializations, board certifications). Kept

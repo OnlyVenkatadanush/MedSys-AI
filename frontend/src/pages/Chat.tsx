@@ -21,7 +21,8 @@ import {
 import { fetchAssignedPatients, sendDoctorCopilotQuery } from "@/services/clinicalService";
 import { listMyData } from "@/services/mydata";
 import { ApiError } from "@/services/client";
-import { User } from "lucide-react";
+import { User, Pill, Stethoscope, FileText, FlaskConical, Activity, HeartPulse, ClipboardList, Sparkles, ShieldAlert, Globe } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ChatMessage, ChatSession, ChatSource, DoctorPatientAssignment, ModelStatus } from "@/types";
 
 function describeSendError(err: unknown): string {
@@ -36,6 +37,27 @@ function describeSendError(err: unknown): string {
   }
   return "Couldn't get a reply — the backend may be unreachable. Check it's running, then try again.";
 }
+
+interface Suggestion {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  prompt: string;
+}
+
+const DOCTOR_SUGGESTIONS: Suggestion[] = [
+  { icon: Pill, title: "Drug interaction check", text: "Check drug-drug interactions against active prescriptions.", prompt: "Drug Interaction Safety Check" },
+  { icon: FlaskConical, title: "Lab intelligence & trends", text: "Summarise recent labs and highlight abnormal values.", prompt: "Lab Intelligence & Trends" },
+  { icon: FileText, title: "Draft discharge note", text: "Turn clinical notes into plain-English patient instructions.", prompt: "Draft Patient Discharge Note" },
+  { icon: ClipboardList, title: "Guideline lookup", text: "Review evidence-based screening guidelines for this age or condition.", prompt: "Clinical Guidelines Lookup" },
+];
+
+const PATIENT_SUGGESTIONS: Suggestion[] = [
+  { icon: Activity, title: "Log how I'm feeling", text: "Describe a symptom and I'll remember it and watch for patterns.", prompt: "I'd like to log a symptom I've been having." },
+  { icon: FileText, title: "Explain my report", text: "Pick a document with the paperclip and I'll walk you through it.", prompt: "Can you explain my latest report in simple terms?" },
+  { icon: Pill, title: "Check my medications", text: "Ask about side effects, timing or interactions.", prompt: "Can you review my current medications for interactions?" },
+  { icon: Stethoscope, title: "Should I see a doctor?", text: "Get a clear steer on how urgent your symptoms are.", prompt: "Based on my symptoms, should I see a doctor?" },
+];
 
 export interface ChatProps {
   title?: string;
@@ -209,10 +231,17 @@ export default function Chat({
     }
   }
 
+  const suggestions = doctorMode ? DOCTOR_SUGGESTIONS : PATIENT_SUGGESTIONS;
+  const generalMode = selectedPatient === "general" || !selectedPatient;
+
   return (
-    <div className="flex h-dvh max-w-full flex-col overflow-hidden bg-[#f4f2eb] text-stone-900 font-sans">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden lg:flex-row">
-        {/* Left Column: Sessions List */}
+    <div className="relative flex h-[calc(100dvh-4rem)] max-w-full flex-col overflow-hidden bg-bg-mist font-sans text-ink">
+      {/* ambient glow */}
+      <div className="pointer-events-none absolute -top-32 left-1/3 h-80 w-[40rem] rounded-full bg-teal-deep/10 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-40 right-10 h-72 w-[34rem] rounded-full bg-pulse-cyan/10 blur-3xl" aria-hidden="true" />
+
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden lg:flex-row">
+        {/* Left: sessions */}
         <SessionList
           sessions={sessions}
           activeId={activeSessionId}
@@ -225,38 +254,51 @@ export default function Chat({
           eyebrow={eyebrow}
         />
 
-        {/* Center Main Chat Column */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-[#f4f2eb]">
-          {/* Top Bar Header */}
-          <div className="relative z-30 flex items-center justify-between gap-3 w-full px-5 py-3 border-b border-stone-300/60 bg-[#f4f2eb] shrink-0 min-h-[60px]">
+        {/* Center: conversation */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden">
+          {/* Top bar */}
+          <div className="relative z-30 flex min-h-[64px] w-full shrink-0 items-center justify-between gap-3 border-b border-hairline bg-bg-mist/60 px-5 py-3 backdrop-blur-xl">
             {doctorMode ? (
-              <div className="flex items-center gap-2 text-xs font-mono text-stone-700 min-w-0 flex-1">
-                <User className="h-3.5 w-3.5 text-stone-800 shrink-0" />
-                <span className="font-semibold uppercase tracking-wider text-stone-600 shrink-0 text-[11px]">Context:</span>
-                <select
-                  value={selectedPatient}
-                  onChange={(e) => {
-                    const newPId = e.target.value;
-                    setSelectedPatient(newPId);
-                    refreshSessions(newPId, true);
-                  }}
-                  className="rounded-xl border border-stone-300/80 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-stone-900 shadow-2xs focus:outline-none focus:ring-1 focus:ring-stone-800 cursor-pointer"
-                >
-                  <option value="general">🌐 General Doctor Assistant</option>
-                  {assignedPatients.map((p) => (
-                    <option key={p.patient_id} value={p.patient_id}>
-                      👤 {p.patient_name} ({p.patient_id})
-                    </option>
-                  ))}
-                </select>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="vs-orb h-9 w-9 shrink-0">
+                  <User className="h-4 w-4" strokeWidth={2.2} />
+                </span>
+                <div className="min-w-0">
+                  <p className="vs-eyebrow !text-[10px]">Context</p>
+                  <select
+                    value={selectedPatient}
+                    onChange={(e) => {
+                      const newPId = e.target.value;
+                      setSelectedPatient(newPId);
+                      refreshSessions(newPId, true);
+                    }}
+                    className="max-w-full cursor-pointer rounded-lg border border-hairline bg-surface-card px-2.5 py-1 font-mono text-xs font-semibold text-ink focus:border-teal-deep focus:outline-none"
+                  >
+                    <option value="general">General Doctor Assistant</option>
+                    {assignedPatients.map((p) => (
+                      <option key={p.patient_id} value={p.patient_id}>
+                        {p.patient_name} ({p.patient_id})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             ) : (
-              <div className="text-xs font-mono text-stone-500 tracking-wider uppercase font-semibold">
-                AI Clinical Companion
+              <div className="flex items-center gap-3">
+                <span className="vs-orb h-9 w-9 shrink-0">
+                  <HeartPulse className="h-4 w-4" strokeWidth={2.2} />
+                </span>
+                <div>
+                  <p className="font-display text-[15px] font-semibold leading-tight text-ink">AI Clinical Companion</p>
+                  <p className="flex items-center gap-1.5 font-mono text-[10.5px] text-stone">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#8b5cf6]" />
+                    Grounded on your records
+                  </p>
+                </div>
               </div>
             )}
 
-            <div className="flex items-center justify-end shrink-0 ml-auto">
+            <div className="ml-auto flex shrink-0 items-center justify-end">
               <ModelIndicator
                 status={modelStatus}
                 onSwitchingChange={setIsModelSwitching}
@@ -265,47 +307,60 @@ export default function Chat({
             </div>
           </div>
 
-          {/* Scrollable Message Feed */}
-          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+          {/* Message feed */}
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-8 sm:px-8">
             <motion.div
-              className="mx-auto flex max-w-3xl flex-col gap-6"
+              className="mx-auto flex w-full max-w-[1500px] flex-col gap-6"
               variants={staggerContainer(0.06)}
               initial="hidden"
               animate="show"
             >
               {messages.length === 0 && !sending && (
-                <div className="py-12 text-center space-y-6">
-                  <div className="space-y-2">
-                    <h2 className="font-display text-3xl font-semibold text-ink">
-                      How can I assist your clinical practice today?
+                <div className="flex flex-col items-center space-y-8 py-8 text-center sm:py-14">
+                  <div className="space-y-4">
+                    <span className="vs-orb mx-auto h-16 w-16">
+                      <Sparkles className="h-7 w-7" strokeWidth={1.8} />
+                    </span>
+                    <h2 className="font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">
+                      {doctorMode ? (
+                        <>How can I assist your <span className="text-pulse">clinical practice</span> today?</>
+                      ) : (
+                        <>How are you <span className="text-pulse">feeling</span> today?</>
+                      )}
                     </h2>
-                    <p className="text-xs font-mono text-stone max-w-lg mx-auto leading-relaxed">
-                      {selectedPatient === "general" || !selectedPatient
-                        ? "🌐 General Medical Assistant Mode — Ask medical research, drug dosing, or clinical guideline queries."
-                        : `🔒 Locked into Patient ${selectedPatient} Context — Ask about lab trends, drug interactions, or discharge notes.`}
+                    <p className="mx-auto max-w-lg text-[14px] leading-relaxed text-stone">
+                      {doctorMode
+                        ? generalMode
+                          ? "General medical assistant mode — ask about research, drug dosing, or clinical guidelines."
+                          : `Locked into patient ${selectedPatient} context — ask about lab trends, interactions, or discharge notes.`
+                        : "Describe symptoms, ask about your reports, or check a medication. I'll remember what matters and flag anything urgent."}
                     </p>
+                    {doctorMode && !generalMode && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-deep/30 bg-teal-deep/10 px-3 py-1 font-mono text-[11px] font-semibold text-teal-deep">
+                        <ShieldAlert className="h-3 w-3" /> Patient-isolated session
+                      </span>
+                    )}
+                    {doctorMode && generalMode && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 font-mono text-[11px] text-stone">
+                        <Globe className="h-3 w-3" /> General mode
+                      </span>
+                    )}
                   </div>
 
-                  {/* Quick Clinical Action Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto text-left">
-                    {[
-                      { icon: "💊", title: "Drug Interaction Safety Check", text: "Check potential drug-drug interactions with active prescriptions." },
-                      { icon: "🩺", title: "Lab Intelligence & Trends", text: "Summarize recent lab metrics and highlight abnormal lab values." },
-                      { icon: "📋", title: "Draft Patient Discharge Note", text: "Convert clinical notes into plain English instructions for patient portal." },
-                      { icon: "🧪", title: "Clinical Guidelines Lookup", text: "Review evidence-based screening guidelines for this age/condition." },
-                    ].map((chip, idx) => (
+                  <div className="grid w-full max-w-5xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
+                    {suggestions.map((chip) => (
                       <button
-                        key={idx}
-                        onClick={() => handleSend(chip.title, false)}
-                        className="rounded-2xl border border-hairline bg-surface-card p-4 hover:border-teal-deep hover:bg-teal-deep/5 transition-all text-left group shadow-xs space-y-1"
+                        key={chip.title}
+                        onClick={() => handleSend(chip.prompt, false)}
+                        className="vs-card group flex items-start gap-3.5 !rounded-2xl p-4 transition-all duration-150 hover:-translate-y-0.5 hover:!border-teal-deep/50"
                       >
-                        <div className="flex items-center gap-2 font-display text-xs font-semibold text-ink group-hover:text-teal-deep">
-                          <span>{chip.icon}</span>
-                          <span>{chip.title}</span>
-                        </div>
-                        <p className="font-sans text-[11px] text-stone leading-relaxed">
-                          {chip.text}
-                        </p>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-deep/10 text-teal-deep transition-colors group-hover:bg-teal-deep group-hover:text-on-accent">
+                          <chip.icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-display text-[14px] font-semibold text-ink">{chip.title}</span>
+                          <span className="mt-0.5 block text-[12px] leading-relaxed text-stone">{chip.text}</span>
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -314,29 +369,26 @@ export default function Chat({
 
               {messages.map((message) => (
                 <motion.div key={message.id} variants={item}>
-                  <MessageBubble
-                    message={message}
-                    onSelectOption={(opt) => handleSend(opt, false)}
-                  />
+                  <MessageBubble message={message} onSelectOption={(opt) => handleSend(opt, false)} />
                 </motion.div>
               ))}
 
-              {sending && (
-                <TypingIndicator label={sendingDeepSearch ? "Searching the web…" : undefined} />
-              )}
+              {sending && <TypingIndicator label={sendingDeepSearch ? "Searching the web…" : undefined} />}
             </motion.div>
           </div>
 
-          {/* Floating Pill Composer Footer */}
-          <div className="px-5 py-4 sm:px-8 shrink-0">
-            <div className="mx-auto max-w-3xl">
+          {/* Composer */}
+          <div className="shrink-0 bg-gradient-to-t from-bg-mist via-bg-mist/90 to-transparent px-5 pb-4 pt-2 sm:px-8">
+            <div className="mx-auto w-full max-w-[1500px]">
               {isModelSwitching && (
-                <p className="mb-2 font-mono text-xs text-amber-700 text-center">
+                <p className="mb-2 text-center font-mono text-xs text-status-moderate">
                   Model transition in progress — loading Ollama weights into VRAM...
                 </p>
               )}
               {sendError && (
-                <p className="mb-2 text-xs text-red-600 text-center font-medium">{sendError}</p>
+                <p className="mb-2 rounded-xl border border-clay-alert/30 bg-clay-alert/10 px-3 py-2 text-center text-xs font-medium text-clay-alert">
+                  {sendError}
+                </p>
               )}
               <Composer
                 onSend={handleSend}
@@ -345,11 +397,14 @@ export default function Chat({
                 onToggleSource={handleToggleSource}
                 disabled={sending || isModelSwitching}
               />
+              <p className="mt-2.5 text-center font-mono text-[10.5px] text-stone/70">
+                MedSys AI can make mistakes. In an emergency, call your local emergency number.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Grounded On Sources Panel */}
+        {/* Right: grounded sources */}
         <SourcesPanel
           sources={groundedSources}
           open={sourcesPanelOpen}
@@ -362,4 +417,3 @@ export default function Chat({
     </div>
   );
 }
-

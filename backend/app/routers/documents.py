@@ -14,11 +14,22 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile, HTTPException
 from app.db import get_patient_db
 from app.models_v2 import LabMetric, LabReportRecord
 from app.services.audit_service import log_audit_event
-from app.services.clerk_auth import AuthenticatedUser, get_current_user
+from app.services.clerk_auth import AuthenticatedUser, get_current_user, verify_patient_access
 from app.services.hybrid_db_service import process_and_store_lab_report
 from app.services.ocr import extract_text_from_file
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
+
+
+def _target_patient(patient_id: str, user: AuthenticatedUser) -> str:
+    """Patients always act on themselves; doctors must name a patient they are linked to."""
+    if user.role == "patient":
+        return user.user_id
+    if not patient_id:
+        raise HTTPException(status_code=400, detail="patient_id is required")
+    if not verify_patient_access(patient_id, user):
+        raise HTTPException(status_code=403, detail="Unauthorized access")
+    return patient_id
 
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -26,11 +37,11 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @router.get("/lab-reports", response_model=List[LabReportRecord])
 async def list_lab_reports(
-    patient_id: str = "pat_01",
+    patient_id: str = "",
     user: AuthenticatedUser = Depends(get_current_user),
 ):
     """Lists uploaded lab reports for target patient from MongoDB Atlas."""
-    target_id = patient_id if user.role == "doctor" else user.user_id
+    target_id = _target_patient(patient_id, user)
     db = get_patient_db()
 
     rows = list(db.lab_reports.find({"patient_id": target_id}, {"_id": 0}).sort("uploaded_at", -1))
@@ -67,7 +78,7 @@ async def list_lab_reports(
 @router.post("/upload", response_model=LabReportRecord)
 async def upload_lab_report(
     title: str = Form(...),
-    patient_id: str = Form("pat_01"),
+    patient_id: str = Form(""),
     file: UploadFile = File(...),
     user: AuthenticatedUser = Depends(get_current_user),
 ):
@@ -79,7 +90,7 @@ async def upload_lab_report(
     5. Ingests document into Pinecone Vector RAG & db.sources so Chat can cite it.
     6. Logs document into Supermemory Knowledge Graph.
     """
-    target_patient_id = patient_id if user.role == "doctor" else user.user_id
+    target_patient_id = _target_patient(patient_id, user)
     file_bytes = await file.read()
     orig_name = file.filename or "lab_report.pdf"
 

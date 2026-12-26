@@ -37,8 +37,8 @@ export function Thread({
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#5B5FEF" />
-          <stop offset="100%" stopColor="#2F6E68" />
+          <stop offset="0%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#8b5cf6" />
         </linearGradient>
         <filter id={`${gradientId}-glow`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.4" result="blur" />

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { fetchPatientMedications, logMedicationDose } from "@/services/clinicalService";
+import { SharedRecordsPanel } from "@/components/SharedRecordsPanel";
 import type { MedicationLogRecord, MedicationSchedule } from "@/types";
 
 export const MedicationTracker: React.FC = () => {
@@ -54,7 +55,7 @@ export const MedicationTracker: React.FC = () => {
       ) : (
         <div className="px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Active Medication Schedules */}
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+          <div className="vs-card p-6 space-y-4">
             <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
               Active Prescriptions ({schedules.length})
             </h2>
@@ -75,9 +76,9 @@ export const MedicationTracker: React.FC = () => {
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() => handleLog(med, "taken")}
-                      className="flex-1 rounded-lg bg-ink py-2 text-xs font-medium text-bg-mist hover:opacity-90 transition-opacity"
+                      className="flex-1 rounded-lg bg-gradient-to-r from-teal-deep to-pulse-cyan py-2 text-xs font-medium text-on-accent hover:opacity-90 transition-opacity"
                     >
-                      ✓ Confirm Taken
+                      Confirm Taken
                     </button>
                     <button
                       onClick={() => handleLog(med, "skipped")}
@@ -92,7 +93,7 @@ export const MedicationTracker: React.FC = () => {
           </div>
 
           {/* Dose Adherence & Intake Log */}
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+          <div className="vs-card p-6 space-y-4">
             <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
               Dose Compliance History
             </h2>
@@ -122,6 +123,10 @@ export const MedicationTracker: React.FC = () => {
           </div>
         </div>
       )}
+
+      <div className="px-5 sm:px-8">
+        <SharedRecordsPanel patientId="me" role="patient" />
+      </div>
     </div>
   );
 };

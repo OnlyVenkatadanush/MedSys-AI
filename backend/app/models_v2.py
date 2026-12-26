@@ -125,7 +125,7 @@ class PatientActivationIn(BaseModel):
 # ==================== APPOINTMENT SCHEMAS ====================
 
 class AppointmentCreateIn(BaseModel):
-    doctor_id: Optional[str] = "doc_01"
+    doctor_id: str
     appointment_date: str = Field(..., example="2026-09-05T10:00:00Z")
     reason: str = Field(..., example="Routine Follow-up & Blood Pressure Check")
     notes: Optional[str] = ""
@@ -142,6 +142,8 @@ class AppointmentRecord(BaseModel):
     status: str
     notes: Optional[str] = ""
     created_at: str
+    # How the doctor was notified by email: queued | sent | failed | not_configured | skipped
+    email_status: Optional[str] = None
 
 
 # ==================== PATIENT PORTAL SCHEMAS ====================

@@ -12,11 +12,15 @@ import {
   LogOut,
   Calendar,
   Sparkles,
+  Search,
+  Stethoscope,
+  ArrowLeftRight,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { getActiveRoleOverride, setActiveRoleOverride, setDemoAuthenticated } from "@/services/client";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { SyncField } from "@/components/SyncField";
 
 interface NavItem {
   to: string;
@@ -35,6 +39,7 @@ const DOCTOR_NAV_ITEMS: NavItem[] = [
 const PATIENT_NAV_ITEMS: NavItem[] = [
   { to: "/home", label: "Home", icon: HomeIcon },
   { to: "/chat", label: "Chat", icon: MessageSquare },
+  { to: "/patient/doctors", label: "Doctors", icon: Stethoscope },
   { to: "/find-care", label: "FindCare", icon: MapPinned },
   { to: "/mydata", label: "MyData", icon: FolderOpen },
   { to: "/profile", label: "Profile", icon: UserRound },
@@ -46,20 +51,16 @@ export function NavShell() {
   const navigate = useNavigate();
   const activeRoleOverride = getActiveRoleOverride();
 
-  // Determine user role from Clerk metadata or active role context
+  // The portal chosen after sign-in (set by ProtectedLayout) wins; Clerk metadata is only a fallback.
   const userRole: "doctor" | "patient" =
+    activeRoleOverride ||
     (user?.publicMetadata?.role as "doctor" | "patient") ||
     (user?.unsafeMetadata?.role as "doctor" | "patient") ||
-    activeRoleOverride ||
     "doctor";
 
   const isDoctor = userRole === "doctor";
   const navItems = isDoctor ? DOCTOR_NAV_ITEMS : PATIENT_NAV_ITEMS;
 
-  // Demo-mode sessions (the "Demo Credentials" login) never create a real
-  // Clerk session, so there's nothing for Clerk's own sign-out to end —
-  // clear the local role selection too and send everyone back to the
-  // role-selection screen either way.
   const handleSignOut = async () => {
     try {
       if (isSignedIn) {
@@ -70,41 +71,35 @@ export function NavShell() {
       setDemoAuthenticated(false);
       try {
         localStorage.removeItem("medsys_role");
+        sessionStorage.removeItem("medsys_portal_choice");
       } catch {}
-      navigate("/select-role", { replace: true });
+      navigate("/", { replace: true });
     }
   };
 
   return (
-    <div className="min-h-dvh bg-bg-mist text-ink font-sans">
+    <div className="relative min-h-dvh bg-transparent text-ink font-sans">
+      <SyncField intensity={0.4} />
       <CommandPalette />
-      <div className="mx-auto flex min-h-dvh w-full max-w-[1800px]">
-        {/* Left Sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-[80px] shrink-0 flex-col items-center gap-1 border-r border-hairline py-6 lg:flex xl:w-[240px] xl:items-stretch xl:px-4">
-          {/* Logo Brand */}
-          <div className="mb-6 flex w-full items-center justify-between px-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-bg-mist">
-                <ThreadMark />
-              </span>
-              <span className="hidden font-display text-xl tracking-tight xl:inline">
-                MedSys <span className="font-sans text-xs font-semibold text-teal-deep">2.0</span>
-              </span>
-            </div>
+
+      {/* Full-width top bar */}
+      <header className="sticky top-0 z-40 h-16 border-b border-hairline bg-bg-mist/75 backdrop-blur-xl">
+        <div className="flex h-full w-full items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-deep via-pulse-cyan to-amber shadow-[0_0_28px_-8px_rgb(255_107_129/0.8)]">
+              <Mark />
+            </span>
+            <span className="hidden font-display text-lg font-semibold tracking-tight sm:inline">
+              MedSys <span className="font-sans text-[11px] font-semibold tracking-wider text-amber">AI</span>
+            </span>
+            <span className="vs-trace hidden items-center gap-2 rounded-full border border-hairline bg-white/[0.04] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-stone md:inline-flex">
+              <span className={`h-1.5 w-1.5 rounded-full ${isDoctor ? "bg-teal-deep" : "bg-amber"} animate-pulse`} />
+              {isDoctor ? "Doctor" : "Patient"}
+            </span>
           </div>
 
-          {/* Role Status Badge (No Toggle Switcher) */}
-          <div className="mb-6 rounded-xl border border-hairline bg-surface-card p-3 shadow-xs">
-            <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${isDoctor ? "bg-teal-deep" : "bg-indigo-thread"}`}></span>
-              <span className="font-mono text-xs uppercase font-bold tracking-wider text-ink">
-                {isDoctor ? "Doctor Portal" : "Patient Portal"}
-              </span>
-            </div>
-          </div>
-
-          {/* Navigation Items */}
-          <nav className="flex w-full flex-1 flex-col gap-1 overflow-y-auto pr-1">
+          {/* Primary navigation */}
+          <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-1.5 lg:flex">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -112,80 +107,68 @@ export function NavShell() {
                 end={item.to !== "/patient/dashboard"}
                 className={({ isActive }) =>
                   [
-                    "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150 font-medium",
+                    "vs-trace relative flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-150",
                     isActive
-                      ? "bg-ink text-bg-mist"
-                      : "text-stone hover:bg-surface-card hover:text-ink",
+                      ? "border-teal-deep/40 bg-gradient-to-r from-teal-deep/25 via-pulse-cyan/10 to-amber/10 text-ink"
+                      : "border-transparent text-stone hover:text-ink",
                   ].join(" ")
                 }
               >
-                <item.icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
-                <span className="hidden xl:inline">{item.label}</span>
+                <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </nav>
+          <div className="flex-1 lg:hidden" />
 
-          {/* User Account / Signout */}
-          <div className="mt-auto flex w-full items-center justify-between border-t border-hairline px-2 pt-4">
-            <div className="flex items-center gap-2">
-              {isSignedIn && <UserButton afterSignOutUrl="/select-role" />}
-              <div className="hidden flex-col xl:flex">
-                <span className="font-mono text-[11px] text-stone">
-                  {user?.fullName || (isDoctor ? "Dr. Sarah Smith" : "John Doe")}
-                </span>
-                <span className="text-[10px] uppercase font-mono tracking-wider text-teal-deep">
-                  {isDoctor ? "Licensed Doctor" : "Patient Account"}
-                </span>
+          {/* Account */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
+              title="Search (Ctrl K)"
+              className="vs-btn-ghost !hidden !rounded-full !px-3 !py-2 xl:!inline-flex"
+            >
+              <Search className="h-4 w-4" strokeWidth={1.8} />
+              <span className="font-mono text-[10px] text-stone">Ctrl K</span>
+            </button>
+            <div className="mr-1 hidden items-center gap-2.5 pl-2 2xl:flex">
+              <div className="flex flex-col text-right leading-tight">
+                <span className="max-w-[160px] truncate text-[12px] font-medium text-ink">{user?.fullName || (isDoctor ? "Doctor" : "Patient")}</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-stone">{isDoctor ? "Licensed doctor" : "Patient account"}</span>
               </div>
             </div>
+            {isSignedIn && <UserButton afterSignOutUrl="/" />}
+            <button
+              type="button"
+              onClick={() => navigate("/choose-portal")}
+              title="Switch portal or add a profile"
+              className="vs-trace flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-stone transition-colors hover:text-ink"
+            >
+              <ArrowLeftRight className="h-4 w-4" strokeWidth={1.8} />
+            </button>
             <button
               type="button"
               onClick={handleSignOut}
               title="Sign out"
-              className="flex shrink-0 items-center gap-1.5 rounded-lg p-2 text-stone transition-colors hover:bg-surface-card hover:text-clay-alert"
+              className="vs-trace flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-stone transition-colors hover:text-clay-alert"
             >
-              <LogOut className="h-4 w-4" strokeWidth={1.75} />
-              <span className="hidden text-xs font-medium xl:inline">Sign out</span>
+              <LogOut className="h-4 w-4" strokeWidth={1.8} />
             </button>
           </div>
-        </aside>
+        </div>
+      </header>
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0 overflow-x-hidden pb-24 lg:pb-0">
-          {/* Mobile Header Bar */}
-          <header className="flex items-center justify-between border-b border-hairline bg-surface-card px-5 py-4 lg:hidden">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-bg-mist">
-                <ThreadMark />
-              </span>
-              <span className="font-display text-lg tracking-tight">
-                MedSys {isDoctor ? "Doctor" : "Patient"}
-              </span>
-            </div>
+      <main className="relative z-10 w-full min-w-0 pb-24 lg:pb-0">
+        <ErrorBoundary fallbackTitle="View Navigation Error">
+          <Outlet />
+        </ErrorBoundary>
+      </main>
 
-            <div className="flex items-center gap-2">
-              {isSignedIn && <UserButton afterSignOutUrl="/select-role" />}
-              <button
-                type="button"
-                onClick={handleSignOut}
-                title="Sign out"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone transition-colors hover:bg-bg-mist hover:text-clay-alert"
-              >
-                <LogOut className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-            </div>
-          </header>
-
-          <ErrorBoundary fallbackTitle="View Navigation Error">
-            <Outlet />
-          </ErrorBoundary>
-        </main>
-      </div>
-
-      {/* Mobile Bottom Bar Navigation */}
+      {/* Mobile bottom navigation */}
       <nav
-        aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-hairline bg-surface-card/95 backdrop-blur lg:hidden"
+        aria-label="Primary mobile"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-hairline bg-bg-mist/90 backdrop-blur-xl lg:hidden"
       >
         {navItems.slice(0, 5).map((item) => (
           <NavLink
@@ -198,7 +181,7 @@ export function NavShell() {
               ].join(" ")
             }
           >
-            <item.icon className="h-[19px] w-[19px]" strokeWidth={1.75} />
+            <item.icon className="h-[19px] w-[19px]" strokeWidth={1.8} />
             {item.label}
           </NavLink>
         ))}
@@ -207,21 +190,10 @@ export function NavShell() {
   );
 }
 
-function ThreadMark() {
+function Mark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M2 12C5 12 5 4 8 4C11 4 11 12 14 12"
-        stroke="url(#navThreadGrad)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <defs>
-        <linearGradient id="navThreadGrad" x1="0" y1="0" x2="16" y2="0">
-          <stop offset="0%" stopColor="#5B5FEF" />
-          <stop offset="100%" stopColor="#2F6E68" />
-        </linearGradient>
-      </defs>
+    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M5 17h5l3-7 5 13 3-6h6" stroke="#1a0b2e" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -20,6 +20,7 @@ from app.models_v2 import (
     PatientClarificationMessage,
     PrescriptionIn,
 )
+from app.services import care_record_service as crs
 from app.services.audit_service import log_audit_event
 from app.services.clerk_auth import AuthenticatedUser, require_role
 from app.services.emergency_triage import evaluate_emergency_triage
@@ -52,61 +53,136 @@ def _map_prescription_to_schedule(rx: dict) -> dict:
         "times_per_day": times,
         "start_date": (rx.get("created_at") or datetime.now(timezone.utc).isoformat())[:10],
         "active": rx.get("status") == "active" or rx.get("active", True),
-        "prescribed_by_doctor_id": rx.get("doctor_id", "doc_01"),
+        "prescribed_by_doctor_id": rx.get("doctor_id", ""),
     }
 
 
-def _ensure_sample_patient_data(patient_id: str):
-    """Seeds default sample data for patient dashboard if first time viewing."""
+def _doctor_card(doctor_id: str, link: Optional[dict] = None) -> Optional[dict]:
+    """Public doctor details a linked patient may see (no credentials)."""
+    ddb = get_doctor_db()
+    d = ddb.doctors.find_one({"id": doctor_id}, {"_id": 0})
+    if not d:
+        return None
+    prof = {}
+    if d.get("clerk_id"):
+        prof = ddb.doctor_profiles.find_one({"clerkUserId": d["clerk_id"]}, {"_id": 0, "clerkUserId": 0}) or {}
+    return {
+        "id": d["id"],
+        "name": prof.get("fullName") or d.get("name") or "Doctor",
+        "title": prof.get("title") or "",
+        "specialization": prof.get("specialty") or d.get("specialization") or "",
+        "hospital_name": prof.get("hospital") or d.get("hospital_name") or "",
+        "experience_years": prof.get("experienceYears") or d.get("experience_years"),
+        "email": prof.get("email") or d.get("email") or "",
+        "phone": prof.get("phone") or d.get("phone") or "",
+        "bio": prof.get("bio") or "",
+        "consultation_hours": prof.get("consultationHours") or "",
+        "specializations": prof.get("specializations") or [],
+        "linked_since": (link or {}).get("assigned_at"),
+    }
+
+
+@router.get("/doctors")
+async def list_my_doctors(user: AuthenticatedUser = Depends(require_role("patient"))):
+    """Doctors this patient reports to, with a summary of what is shared with each."""
     db = get_patient_db()
     now = datetime.now(timezone.utc).isoformat()
-
-    # Ensure sample prescriptions
-    if db.prescriptions.count_documents({"patient_id": patient_id}) == 0:
-        db.prescriptions.insert_many([
-            {
-                "id": "rx_sample_1",
-                "consultation_id": "cs_sample_1",
-                "patient_id": patient_id,
-                "doctor_id": "doc_01",
-                "medication_name": "Lisinopril",
-                "dosage": "10 mg",
-                "frequency": "Once daily in morning",
-                "duration_days": 30,
-                "instructions": "Take with water in the morning",
-                "status": "active",
-                "created_at": now,
-            },
-            {
-                "id": "rx_sample_2",
-                "consultation_id": "cs_sample_1",
-                "patient_id": patient_id,
-                "doctor_id": "doc_01",
-                "medication_name": "Metformin",
-                "dosage": "500 mg",
-                "frequency": "Twice daily with meals",
-                "duration_days": 30,
-                "instructions": "Take with meals",
-                "status": "active",
-                "created_at": now,
-            },
-        ])
-
-    # Ensure sample finalized consultation
-    if db.consultations.count_documents({"patient_id": patient_id, "status": "finalized"}) == 0:
-        db.consultations.insert_one({
-            "id": "cs_sample_1",
-            "patient_id": patient_id,
-            "doctor_id": "doc_01",
-            "symptoms": "Mild fatigue, Headache",
-            "doctor_notes": "Patient is responding well to Lisinopril 10mg. Continue current dosage and maintain low-sodium diet.",
-            "final_diagnosis": "Mild Tension Headache & Essential Hypertension",
-            "diet_advice": "DASH Diet guidelines: low sodium (<2g/day), Increased potassium rich foods (bananas, spinach)",
-            "follow_up_date": "2026-09-15",
-            "status": "finalized",
-            "created_at": now,
-            "finalized_at": now,
+    out = []
+    for link in db.doctor_patient.find({"patient_id": user.user_id, "status": "active"}, {"_id": 0}):
+        card = _doctor_card(link["doctor_id"], link)
+        if not card:
+            continue
+        did = link["doctor_id"]
+        recs = db.care_records.find({"patient_id": user.user_id, "doctor_id": did}, {"_id": 0, "type": 1, "status": 1, "updated_at": 1})
+        recs = list(recs)
+        nxt = db.appointments.find_one(
+            {"patient_id": user.user_id, "doctor_id": did, "status": {"$in": ["requested", "confirmed"]},
+             "appointment_date": {"$gte": now[:10]}},
+            {"_id": 0}, sort=[("appointment_date", 1)],
+        )
+        card.update({
+            "active_prescriptions": sum(1 for r in recs if r["type"] == "prescription" and r["status"] == "active"),
+            "shared_records": len(recs),
+            "last_update": max((r["updated_at"] for r in recs), default=None),
+            "next_appointment": nxt.get("appointment_date") if nxt else None,
         })
+        out.append(card)
+    return out
+
+
+@router.get("/doctors/directory/all")
+async def doctor_directory(
+    q: str = "",
+    user: AuthenticatedUser = Depends(require_role("patient")),
+):
+    """Every doctor registered on the portal (searchable), flagged with whether this patient is linked."""
+    import re
+    ddb = get_doctor_db()
+    query: dict = {}
+    if q.strip():
+        rx = {"$regex": re.escape(q.strip()), "$options": "i"}
+        query = {"$or": [{"name": rx}, {"specialization": rx}, {"hospital_name": rx}]}
+    linked = {
+        l["doctor_id"]
+        for l in get_patient_db().doctor_patient.find({"patient_id": user.user_id, "status": "active"}, {"_id": 0, "doctor_id": 1})
+    }
+    out = []
+    for d in ddb.doctors.find(query, {"_id": 0}).sort("name", 1).limit(100):
+        out.append({
+            "id": d["id"],
+            "name": d.get("name") or "Doctor",
+            "specialization": d.get("specialization") or "",
+            "hospital_name": d.get("hospital_name") or "",
+            "experience_years": d.get("experience_years"),
+            "linked": d["id"] in linked,
+        })
+    return out
+
+
+@router.post("/doctors/{doctor_id}/link")
+async def link_doctor(doctor_id: str, user: AuthenticatedUser = Depends(require_role("patient"))):
+    """Patient chooses to report to this doctor: both sides then see the shared record."""
+    if not get_doctor_db().doctors.find_one({"id": doctor_id}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    db = get_patient_db()
+    now = datetime.now(timezone.utc).isoformat()
+    res = db.doctor_patient.update_one(
+        {"doctor_id": doctor_id, "patient_id": user.user_id},
+        {"$set": {"status": "active", "assigned_at": now}, "$setOnInsert": {"id": f"asgn_{uuid.uuid4().hex[:10]}"}},
+        upsert=True,
+    )
+    log_audit_event(user.user_id, user.role, "PATIENT_LINK_DOCTOR", user.user_id, f"/api/patient/doctors/{doctor_id}/link", doctor_id)
+    return {"status": "linked", "doctor_id": doctor_id}
+
+
+@router.delete("/doctors/{doctor_id}/link")
+async def unlink_doctor(doctor_id: str, user: AuthenticatedUser = Depends(require_role("patient"))):
+    """Stops sharing with this doctor. History stays; the doctor loses access."""
+    res = get_patient_db().doctor_patient.update_many(
+        {"doctor_id": doctor_id, "patient_id": user.user_id, "status": "active"}, {"$set": {"status": "inactive"}}
+    )
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Doctor not found among your care team")
+    log_audit_event(user.user_id, user.role, "PATIENT_UNLINK_DOCTOR", user.user_id, f"/api/patient/doctors/{doctor_id}/link", doctor_id)
+    return {"status": "unlinked", "doctor_id": doctor_id}
+
+
+@router.get("/doctors/{doctor_id}")
+async def get_my_doctor(doctor_id: str, user: AuthenticatedUser = Depends(require_role("patient"))):
+    """One of this patient's doctors, plus appointments with them. Shared records come from /api/shared."""
+    db = get_patient_db()
+    link = db.doctor_patient.find_one(
+        {"patient_id": user.user_id, "doctor_id": doctor_id, "status": "active"}, {"_id": 0}
+    )
+    if not link:
+        raise HTTPException(status_code=404, detail="Doctor not found among your care team")
+    card = _doctor_card(doctor_id, link)
+    if not card:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    card["appointments"] = list(
+        db.appointments.find({"patient_id": user.user_id, "doctor_id": doctor_id}, {"_id": 0}).sort("appointment_date", -1)
+    )
+    return card
 
 
 @router.get("/dashboard")
@@ -116,7 +192,6 @@ async def get_patient_dashboard(
     """Retrieves patient dashboard: active care plan, finalized doctor advice, medication reminders, upcoming appointments."""
     db = get_patient_db()
     doctor_db = get_doctor_db()
-    _ensure_sample_patient_data(user.user_id)
 
     raw_consultations = list(
         db.consultations.find(
@@ -128,7 +203,7 @@ async def get_patient_dashboard(
     finalized_consultations = []
     for c in raw_consultations:
         doc_record = doctor_db.doctors.find_one({"id": c.get("doctor_id")}, {"_id": 0, "name": 1})
-        doc_name = doc_record.get("name") if doc_record else "Dr. Sarah Smith, MD"
+        doc_name = doc_record.get("name") if doc_record else "Doctor"
 
         rx_rows = list(db.prescriptions.find({"consultation_id": c["id"]}, {"_id": 0}))
         prescriptions = [
@@ -158,7 +233,7 @@ async def get_patient_dashboard(
             ConsultationSession(
                 id=c["id"],
                 patient_id=user.user_id,
-                doctor_id=c.get("doctor_id", "doc_01"),
+                doctor_id=c.get("doctor_id", ""),
                 doctor_name=doc_name,
                 patient_name=user.full_name or "Patient",
                 created_at=c.get("created_at", ""),
@@ -193,11 +268,7 @@ async def get_patient_dashboard(
     if patient_diet_doc and "diet_plan" in patient_diet_doc:
         diet_plan = patient_diet_doc["diet_plan"]
     else:
-        diet_plan = db.diet_plans.find_one({"patient_id": user.user_id}, {"_id": 0}) or {
-            "guidelines": "Heart Healthy & Low Sodium Diet",
-            "allowed_foods": ["Fresh fruits", "Leafy green vegetables", "Whole grains", "Lean poultry"],
-            "restricted_foods": ["Added sugars", "Sodium > 2000mg/day", "Fried foods"],
-        }
+        diet_plan = db.diet_plans.find_one({"patient_id": user.user_id}, {"_id": 0}) or {"guidelines": "", "allowed_foods": [], "restricted_foods": []}
 
     log_audit_event(
         actor_id=user.user_id,
@@ -222,7 +293,6 @@ async def get_patient_medications(
 ):
     """Lists all active medication schedules & log history."""
     db = get_patient_db()
-    _ensure_sample_patient_data(user.user_id)
 
     active_rx = list(
         db.prescriptions.find(
@@ -254,6 +324,16 @@ async def log_medication_dose(
         notes=payload.notes,
     )
     db.medication_logs.insert_one(record.model_dump())
+    crs.mirror(
+        patient_id=user.user_id, record_type="medication_log",
+        payload={
+            "medication_id": payload.medication_id, "medication_name": payload.medication_name,
+            "dosage": payload.dosage, "status": payload.status, "notes": payload.notes,
+            "timestamp": now,
+        },
+        source_collection="medication_logs", source_id=record.id,
+        created_by_role="patient", created_by_id=user.user_id,
+    )
 
     log_audit_event(
         actor_id=user.user_id,
@@ -276,11 +356,7 @@ async def get_patient_diet_plan(
     if patient_diet_doc and "diet_plan" in patient_diet_doc:
         plan = patient_diet_doc["diet_plan"]
     else:
-        plan = db.diet_plans.find_one({"patient_id": user.user_id}, {"_id": 0}) or {
-            "guidelines": "Heart Healthy & Low Sodium Diet",
-            "allowed_foods": ["Fresh fruits", "Leafy green vegetables", "Whole grains", "Lean poultry"],
-            "restricted_foods": ["Added sugars", "Sodium > 2000mg/day", "Fried foods"],
-        }
+        plan = db.diet_plans.find_one({"patient_id": user.user_id}, {"_id": 0}) or {"guidelines": "", "allowed_foods": [], "restricted_foods": []}
     meals = list(db.meal_logs.find({"patient_id": user.user_id}, {"_id": 0}).sort("timestamp", -1).limit(15))
     return {"diet_plan": plan, "meal_logs": meals}
 

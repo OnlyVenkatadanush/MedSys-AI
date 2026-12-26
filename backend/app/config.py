@@ -55,6 +55,15 @@ class Settings:
     pinecone_api_key: str = os.getenv("PINECONE_API_KEY", "")
     pinecone_index: str = os.getenv("PINECONE_INDEX", "Default")
 
+    # Gmail API (Google Cloud) — sends appointment request emails to doctors.
+    # Leave empty to disable email (requests are still saved and shown in-app).
+    gmail_client_id: str = os.getenv("GMAIL_CLIENT_ID", "")
+    gmail_client_secret: str = os.getenv("GMAIL_CLIENT_SECRET", "")
+    gmail_refresh_token: str = os.getenv("GMAIL_REFRESH_TOKEN", "")
+    gmail_sender: str = os.getenv("GMAIL_SENDER", "")  # the authorised mailbox, e.g. medsys.notifications@gmail.com
+    gmail_sender_name: str = os.getenv("GMAIL_SENDER_NAME", "MedSys AI")
+    app_base_url: str = os.getenv("APP_BASE_URL", "http://localhost:5173")
+
     clerk_secret_key: str = os.getenv("CLERK_SECRET_KEY", "")
     clerk_publishable_key: str = os.getenv("CLERK_PUBLISHABLE_KEY", "")
     clerk_issuer: str = _clerk_issuer_from_publishable_key(

@@ -31,7 +31,7 @@ function Chip({
       className={[
         "rounded-full border px-3.5 py-1.5 text-[13px] transition-colors duration-150",
         active
-          ? "border-teal-deep bg-teal-deep text-bg-mist"
+          ? "border-teal-deep bg-teal-deep text-on-accent"
           : "border-hairline bg-surface-card text-ink/80 hover:border-teal-deep/60",
       ].join(" ")}
     >

@@ -17,9 +17,8 @@ const EMPTY: ProfileInput = {
   emergencyContact: { name: "", relation: "", phone: "" },
 };
 
-const inputClass =
-  "w-full rounded-lg border border-hairline bg-bg-mist px-3 py-2 text-[14px] text-ink placeholder:text-stone/60 focus:border-teal-deep focus:outline-none";
-const labelClass = "mb-1.5 block text-[12px] text-stone";
+const inputClass = "vs-input";
+const labelClass = "vs-label";
 
 interface ProfileFormProps {
   initial: ProfileRecord | null;
@@ -32,8 +31,8 @@ interface ProfileFormProps {
 export function ProfileForm({ initial, saving, error, onCancel, onSave }: ProfileFormProps) {
   const [form, setForm] = useState<ProfileInput>(() => {
     const base = initial ? { ...initial } : EMPTY;
-    if (!base.fullName || base.fullName.trim().toLowerCase() === "patient") {
-      base.fullName = "John Doe";
+    if (base.fullName.trim().toLowerCase() === "patient") {
+      base.fullName = "";
     }
     return base;
   });
@@ -54,10 +53,10 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
   }
 
   return (
-    <form onSubmit={handleSubmit} className="px-5 pb-16 pt-8 sm:px-8">
+    <form onSubmit={handleSubmit} className="px-0 pb-16 pt-8">
       <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+        <section className="vs-card p-6">
+          <h2 className="vs-eyebrow mb-5 !text-ink/80">
             Measurements
           </h2>
           <div className="flex flex-col gap-4">
@@ -130,8 +129,8 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
           </div>
         </section>
 
-        <section>
-          <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+        <section className="vs-card p-6">
+          <h2 className="vs-eyebrow mb-5 !text-ink/80">
             Emergency contact
           </h2>
           <div className="flex flex-col gap-4">
@@ -181,15 +180,15 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
           </div>
         </section>
 
-        <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+        <section className="vs-card p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="vs-eyebrow !text-ink/80">
               History
             </h2>
             <button
               type="button"
               onClick={() => update("conditions", [...form.conditions, ""])}
-              className="flex items-center gap-1 text-[12px] text-teal-deep hover:opacity-80 font-medium"
+              className="vs-chip cursor-pointer !border-teal-deep/40 !text-teal-deep hover:!bg-teal-deep/10"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -198,7 +197,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
             </button>
           </div>
           {form.conditions.length === 0 ? (
-            <p className="text-[13px] text-stone">No conditions on record.</p>
+            <p className="rounded-2xl border border-dashed border-hairline py-6 text-center text-[13px] text-stone">No conditions on record.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {form.conditions.map((c, i) => (
@@ -222,7 +221,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
                       )
                     }
                     aria-label="Remove condition"
-                    className="shrink-0 text-stone hover:text-clay-alert p-1"
+                    className="shrink-0 rounded-lg p-2 text-stone transition-colors hover:bg-clay-alert/10 hover:text-clay-alert"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -234,9 +233,9 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
           )}
         </section>
 
-        <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+        <section className="vs-card p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="vs-eyebrow !text-ink/80">
               Medications
             </h2>
             <button
@@ -244,7 +243,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
               onClick={() =>
                 update("medications", [...form.medications, { name: "", dosage: "" }])
               }
-              className="flex items-center gap-1 text-[12px] text-teal-deep hover:opacity-80 font-medium"
+              className="vs-chip cursor-pointer !border-teal-deep/40 !text-teal-deep hover:!bg-teal-deep/10"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -253,7 +252,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
             </button>
           </div>
           {form.medications.length === 0 ? (
-            <p className="text-[13px] text-stone">No medications on record.</p>
+            <p className="rounded-2xl border border-dashed border-hairline py-6 text-center text-[13px] text-stone">No medications on record.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {form.medications.map((m, i) => (
@@ -287,7 +286,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
                       )
                     }
                     aria-label="Remove medication"
-                    className="shrink-0 text-stone hover:text-clay-alert p-1"
+                    className="shrink-0 rounded-lg p-2 text-stone transition-colors hover:bg-clay-alert/10 hover:text-clay-alert"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -301,13 +300,13 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
         </section>
       </div>
 
-      {error && <p className="mt-6 text-[13px] text-clay-alert">{error}</p>}
+      {error && <p className="mt-6 rounded-xl border border-clay-alert/30 bg-clay-alert/10 px-4 py-3 text-[13px] text-clay-alert">{error}</p>}
 
       <div className="mt-8 flex items-center gap-3">
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-teal-deep px-5 py-2.5 text-[13px] font-medium text-bg-mist transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="vs-btn"
         >
           {saving ? "Saving…" : "Save changes"}
         </button>
@@ -315,7 +314,7 @@ export function ProfileForm({ initial, saving, error, onCancel, onSave }: Profil
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-hairline px-5 py-2.5 text-[13px] text-ink transition-colors hover:bg-surface-card"
+            className="vs-btn-ghost"
           >
             Cancel
           </button>

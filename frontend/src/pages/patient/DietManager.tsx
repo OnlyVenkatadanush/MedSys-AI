@@ -56,7 +56,7 @@ export const DietManager: React.FC = () => {
       ) : (
         <div className="px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Doctor Guidelines */}
-          <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+          <div className="vs-card p-6 space-y-4">
             <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
               Doctor Recommendations
             </h2>
@@ -68,7 +68,7 @@ export const DietManager: React.FC = () => {
             <div className="space-y-3">
               <div className="rounded-xl border border-teal-deep/30 bg-teal-deep/5 p-4 space-y-2">
                 <span className="font-mono text-xs font-bold text-teal-deep uppercase tracking-wider block">
-                  ✓ Foods Recommended:
+                  Foods Recommended:
                 </span>
                 <ul className="text-xs text-ink list-disc list-inside space-y-1">
                   {(dietPlan?.allowed_foods || ["Fresh vegetables", "Whole grains", "Lean proteins"]).map((item: string, i: number) => (
@@ -79,7 +79,7 @@ export const DietManager: React.FC = () => {
 
               <div className="rounded-xl border border-clay-alert/30 bg-clay-alert/5 p-4 space-y-2">
                 <span className="font-mono text-xs font-bold text-clay-alert uppercase tracking-wider block">
-                  ✕ Foods to Avoid:
+                  Foods to Avoid:
                 </span>
                 <ul className="text-xs text-ink list-disc list-inside space-y-1">
                   {(dietPlan?.restricted_foods || ["High sodium meals", "Refined sugars"]).map((item: string, i: number) => (
@@ -92,7 +92,7 @@ export const DietManager: React.FC = () => {
 
           {/* Log Meal & History */}
           <div className="space-y-6">
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+            <div className="vs-card p-6 space-y-4">
               <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
                 Log Daily Meal
               </h2>
@@ -127,7 +127,7 @@ export const DietManager: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-ink py-2.5 text-sm font-medium text-bg-mist hover:opacity-90 transition-opacity"
+                  className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity"
                 >
                   + Record Meal Log
                 </button>
@@ -135,7 +135,7 @@ export const DietManager: React.FC = () => {
             </div>
 
             {/* Meal History */}
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+            <div className="vs-card p-6 space-y-4">
               <h3 className="font-mono text-xs uppercase tracking-wider text-stone font-semibold border-b border-hairline pb-2">Recent Meal History</h3>
               <div className="space-y-3 max-h-[300px] overflow-y-auto">
                 {mealLogs.length > 0 ? (

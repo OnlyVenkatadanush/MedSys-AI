@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
+import {
+  Pencil,
+  Droplets,
+  CalendarDays,
+  Scale,
+  Ruler,
+  Gauge,
+  Pill,
+  ClipboardList,
+  PhoneCall,
+  Copy,
+  Check,
+  TriangleAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { Avatar, BmiGauge, EmptyNote, SectionCard, StatTile, bmiCategory } from "@/components/profile/ProfileUI";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { DoctorProfileView, DEFAULT_DOCTOR_PROFILE } from "@/components/profile/DoctorProfileView";
 import type { DoctorProfileData, DoctorProfileStats } from "@/components/profile/DoctorProfileView";
@@ -10,14 +26,6 @@ import { getActiveRoleOverride } from "@/services/client";
 import { fetchCommandCenter } from "@/services/clinicalService";
 import type { ProfileInput } from "@/services/profile";
 import type { ProfileRecord } from "@/types";
-
-function getBmiCategory(bmi: number): { label: string; colorClass: string; bgClass: string; pct: number } {
-  if (bmi <= 0) return { label: "Unknown", colorClass: "text-stone", bgClass: "bg-stone/20", pct: 0 };
-  if (bmi < 18.5) return { label: "Underweight", colorClass: "text-amber-500", bgClass: "bg-amber-500/20", pct: 20 };
-  if (bmi <= 24.9) return { label: "Normal Weight", colorClass: "text-emerald-500", bgClass: "bg-emerald-500/20", pct: 50 };
-  if (bmi <= 29.9) return { label: "Overweight", colorClass: "text-orange-500", bgClass: "bg-orange-500/20", pct: 75 };
-  return { label: "Obese", colorClass: "text-rose-500", bgClass: "bg-rose-500/20", pct: 95 };
-}
 
 export default function Profile() {
   const { user } = useUser();
@@ -130,7 +138,7 @@ export default function Profile() {
   // RENDER DOCTOR PROFILE
   if (isDoctor) {
     return (
-      <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
+      <div className="w-full pt-6">
         <PageHeader
           eyebrow="Doctor Credentials & Practice Passport"
           title="Clinical Profile"
@@ -146,7 +154,20 @@ export default function Profile() {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <div className="space-y-6 px-5 pt-12 sm:px-8" aria-busy="true" aria-label="Loading profile">
+        <div className="h-4 w-40 animate-pulse rounded bg-white/10" />
+        <div className="h-14 w-96 max-w-full animate-pulse rounded-xl bg-white/10" />
+        <div className="h-44 animate-pulse rounded-3xl bg-white/[0.06]" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/[0.06]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (editing) {
     return (
@@ -155,7 +176,7 @@ export default function Profile() {
           eyebrow="Patient Medical Passport"
           title="Edit Health Profile"
         />
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="w-full px-5 sm:px-8">
           <ProfileForm
             initial={profile}
             saving={saving}
@@ -168,7 +189,14 @@ export default function Profile() {
     );
   }
 
-  const bmiCat = getBmiCategory(profile.bmi ?? 22.5);
+  const heightM = (profile.heightCm || 0) / 100;
+  const bmiValue =
+    profile.bmi && profile.bmi > 0
+      ? profile.bmi
+      : heightM > 0 && profile.weightKg
+        ? profile.weightKg / (heightM * heightM)
+        : 0;
+  const bmiCat = bmiCategory(bmiValue);
 
   const rawName = profile?.fullName?.trim();
   const isGeneric = !rawName || rawName.toLowerCase() === "patient";
@@ -176,337 +204,226 @@ export default function Profile() {
     (!isGeneric ? rawName : "") ||
     user?.fullName ||
     (user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "") ||
-    (isDoctor ? "Dr. Sarah Smith" : "John Doe");
+    "Your profile";
 
-  const initials = displayName
-    .split(" ")
-    .map((n) => n[0])
-    .filter(Boolean)
-    .join("")
-    .substring(0, 2)
-    .toUpperCase() || "JD";
+  const initials =
+    displayName
+      .split(" ")
+      .map((n) => n[0])
+      .filter(Boolean)
+      .join("")
+      .substring(0, 2)
+      .toUpperCase() || "ME";
 
   const validMedications = (profile.medications || []).filter(
-    (m) => m && m.name && m.name.trim() !== "..." && m.name.trim() !== ""
+    (m) => m && m.name && m.name.trim() !== "..." && m.name.trim() !== "",
   );
+  const contact = profile.emergencyContact;
+  const dash = (v: number | undefined | null) => (v ? v : "—");
 
   return (
     <div className="pb-20">
       <PageHeader
-        eyebrow="Patient Medical Passport"
-        title="Health Profile & Vitals"
+        eyebrow="Patient medical passport"
+        title="Health Profile"
         action={
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="flex items-center gap-2 rounded-full border border-hairline bg-surface-card px-4 py-2 text-[13px] font-medium text-ink transition-all hover:border-teal-deep hover:bg-teal-deep/5 active:scale-95"
-          >
-            {/* Pencil SVG */}
-            <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
-            Edit Record
+          <button type="button" onClick={() => setEditing(true)} className="vs-btn-ghost active:scale-95">
+            <Pencil className="h-4 w-4 text-teal-deep" strokeWidth={2} />
+            Edit record
           </button>
         }
       />
 
-      <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
-        {/* PATIENT PASSPORT HEADER CARD */}
-        <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface-card p-6 shadow-sm sm:p-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-5">
-              {user?.imageUrl ? (
-                <img
-                  src={user.imageUrl}
-                  alt={displayName}
-                  className="h-16 w-16 rounded-2xl border-2 border-teal-deep object-cover shadow-md shrink-0"
-                />
-              ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-teal-deep text-xl font-bold tracking-wider text-bg-mist shadow-md">
-                  {initials}
-                </div>
-              )}
+      <div className="w-full space-y-6 px-5 pt-8 sm:px-8">
+        {/* PASSPORT HERO */}
+        <div className="vs-card relative overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-r from-teal-deep/25 via-pulse-cyan/15 to-transparent"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal-deep/20 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-6 p-6 pt-10 sm:flex-row sm:items-end sm:justify-between sm:p-8 sm:pt-12">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
+              <Avatar src={user?.imageUrl} name={displayName} initials={initials} size={104} />
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-deep/30 bg-teal-deep/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-teal-deep">
+                  <ShieldCheck className="h-3 w-3" /> Patient
+                </span>
+                <h1 className="mt-2 font-display text-[32px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">
                   {displayName}
                 </h1>
-                <p className="mt-1 text-[13px] text-stone">
-                  {profile.age || 30} yrs • {profile.heightCm || 170} cm • {profile.weightKg || 70} kg
+                <p className="mt-1 font-mono text-[13px] text-stone">
+                  {profile.age ? `${profile.age} yrs` : "Age —"} · {profile.heightCm ? `${profile.heightCm} cm` : "Height —"} ·{" "}
+                  {profile.weightKg ? `${profile.weightKg} kg` : "Weight —"}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {/* Blood Group Badge */}
-              <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-50/10 px-4 py-2 text-rose-600 dark:text-rose-400">
-                {/* Heart / Blood SVG */}
-                <svg className="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-                <div className="text-left">
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-stone">Blood Group</span>
-                  <span className="font-mono text-[15px] font-bold">{profile.bloodGroup || "N/A"}</span>
+              <div className="flex items-center gap-3 rounded-2xl border border-clay-alert/30 bg-clay-alert/10 px-4 py-2.5">
+                <Droplets className="h-5 w-5 text-clay-alert" strokeWidth={1.9} />
+                <div>
+                  <span className="vs-eyebrow block !text-[9.5px]">Blood group</span>
+                  <span className="font-display text-[22px] font-bold leading-none text-clay-alert">
+                    {profile.bloodGroup || "—"}
+                  </span>
                 </div>
               </div>
-
-              {/* BMI Status Pill */}
-              <div className={`flex items-center gap-2 rounded-xl border border-hairline px-4 py-2 ${bmiCat.bgClass}`}>
-                {/* Scale SVG */}
-                <svg className={`h-4 w-4 shrink-0 ${bmiCat.colorClass}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                </svg>
-                <div className="text-left">
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-stone">BMI Index</span>
-                  <span className={`font-mono text-[15px] font-bold ${bmiCat.colorClass}`}>
-                    {(profile.bmi ?? 22.5).toFixed(1)} <span className="text-[12px] font-medium">({bmiCat.label})</span>
+              <div
+                className="flex items-center gap-3 rounded-2xl border px-4 py-2.5"
+                style={{ borderColor: `${bmiCat.color}44`, background: `${bmiCat.color}12` }}
+              >
+                <Gauge className="h-5 w-5" strokeWidth={1.9} style={{ color: bmiCat.color }} />
+                <div>
+                  <span className="vs-eyebrow block !text-[9.5px]">BMI</span>
+                  <span className="font-display text-[22px] font-bold leading-none" style={{ color: bmiCat.color }}>
+                    {bmiValue > 0 ? bmiValue.toFixed(1) : "—"}
                   </span>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* BMI Visual Progress Bar */}
-          <div className="mt-6 border-t border-hairline/60 pt-4">
-            <div className="flex items-center justify-between text-[11px] font-mono text-stone mb-1.5">
-              <span>Underweight (&lt;18.5)</span>
-              <span>Normal (18.5-24.9)</span>
-              <span>Overweight (25-29.9)</span>
-              <span>Obese (&gt;30)</span>
-            </div>
-            <div className="relative h-2 w-full overflow-hidden rounded-full bg-bg-mist">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-500 to-rose-500 transition-all duration-500"
-                style={{ width: `${Math.min(Math.max(bmiCat.pct, 5), 100)}%` }}
-              />
-            </div>
-          </div>
         </div>
 
-        {/* 2-COLUMN MAIN CONTENT GRID */}
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
-          
-          {/* LEFT 2 COLUMNS: VITAL METRICS & MEDICAL HISTORY */}
-          <div className="flex flex-col gap-8 lg:col-span-2">
-            
-            {/* VITAL STAT CARDS */}
-            <div>
-              <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
-                Vital Measurements
-              </h2>
-              <div className="grid grid-cols-3 gap-4">
-                
-                {/* Age Card */}
-                <div className="rounded-2xl border border-hairline bg-surface-card p-4 transition-all hover:border-teal-deep/30">
-                  <div className="flex items-center gap-2 text-stone mb-2">
-                    <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span className="font-mono text-[11px] uppercase tracking-wider">Age</span>
-                  </div>
-                  <p className="font-mono text-xl font-semibold text-ink">{profile.age} <span className="text-[13px] font-normal text-stone">yrs</span></p>
-                </div>
+        {/* VITAL TILES */}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatTile icon={CalendarDays} label="Age" value={dash(profile.age)} unit="yrs" accent="#8b5cf6" />
+          <StatTile icon={Scale} label="Weight" value={dash(profile.weightKg)} unit="kg" accent="#8b5cf6" />
+          <StatTile icon={Ruler} label="Height" value={dash(profile.heightCm)} unit="cm" accent="#8b5cf6" />
+          <StatTile icon={Droplets} label="Blood" value={profile.bloodGroup || "—"} accent="#ff6b81" />
+        </div>
 
-                {/* Weight Card */}
-                <div className="rounded-2xl border border-hairline bg-surface-card p-4 transition-all hover:border-teal-deep/30">
-                  <div className="flex items-center gap-2 text-stone mb-2">
-                    <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                    </svg>
-                    <span className="font-mono text-[11px] uppercase tracking-wider">Weight</span>
-                  </div>
-                  <p className="font-mono text-xl font-semibold text-ink">{profile.weightKg} <span className="text-[13px] font-normal text-stone">kg</span></p>
-                </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-6 lg:col-span-2">
+            <SectionCard title="Body composition" icon={Gauge}>
+              <BmiGauge bmi={bmiValue} />
+            </SectionCard>
 
-                {/* Height Card */}
-                <div className="rounded-2xl border border-hairline bg-surface-card p-4 transition-all hover:border-teal-deep/30">
-                  <div className="flex items-center gap-2 text-stone mb-2">
-                    <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    <span className="font-mono text-[11px] uppercase tracking-wider">Height</span>
-                  </div>
-                  <p className="font-mono text-xl font-semibold text-ink">{profile.heightCm} <span className="text-[13px] font-normal text-stone">cm</span></p>
-                </div>
-
-              </div>
-            </div>
-
-            {/* MEDICAL HISTORY / CONDITIONS TAG CLOUD */}
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
-                    Active Conditions & History
-                  </h2>
-                </div>
-                <span className="rounded-full bg-bg-mist px-2.5 py-0.5 font-mono text-[11px] text-stone">
-                  {profile.conditions.length} Recorded
-                </span>
-              </div>
-
+            <SectionCard
+              title="Conditions & history"
+              icon={ClipboardList}
+              count={profile.conditions.length}
+              countLabel="recorded"
+            >
               {profile.conditions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-hairline py-8 text-center">
-                  <p className="text-[13px] text-stone">No conditions recorded in your medical history.</p>
-                </div>
+                <EmptyNote>No conditions recorded in your medical history.</EmptyNote>
               ) : (
                 <div className="flex flex-wrap gap-2.5">
                   {profile.conditions.map((condition, idx) => (
-                    <div
+                    <span
                       key={idx}
-                      className="group flex items-center gap-2 rounded-xl border border-hairline bg-bg-mist/60 px-3.5 py-2 text-[13px] font-medium text-ink transition-all hover:border-teal-deep/40 hover:bg-surface-card"
+                      className="inline-flex items-center gap-2 rounded-full border border-teal-deep/25 bg-teal-deep/[0.07] px-3.5 py-1.5 text-[13px] font-medium text-ink transition-all hover:border-teal-deep/60 hover:bg-teal-deep/15"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-teal-deep" />
-                      <span>{condition}</span>
-                    </div>
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal-deep shadow-[0_0_8px_#8b5cf6]" />
+                      {condition}
+                    </span>
                   ))}
                 </div>
               )}
-            </div>
-
+            </SectionCard>
           </div>
 
-          {/* RIGHT COLUMN: EMERGENCY CONTACT & MEDICATIONS */}
-          <div className="flex flex-col gap-8">
-            
-            {/* EMERGENCY CONTACT SOS CARD */}
-            <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-surface-card p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  {/* SOS Phone SVG */}
-                  <svg className="h-4 w-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400">
-                    Emergency Contact
-                  </h2>
-                </div>
-                <span className="rounded-full bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 uppercase">
-                  Primary SOS
-                </span>
-              </div>
+          <div className="flex flex-col gap-6">
+            {/* SOS */}
+            <SectionCard title="Emergency contact" icon={TriangleAlert} tone="alert">
+              {contact?.name ? (
+                <div>
+                  <p className="font-display text-[22px] font-semibold leading-tight text-ink">{contact.name}</p>
+                  <p className="mt-0.5 text-[12.5px] text-stone">{contact.relation || "Relation not set"}</p>
 
-              <div className="flex flex-col gap-2">
-                <p className="text-lg font-semibold text-ink">{profile.emergencyContact?.name || "None set"}</p>
-                <p className="text-[12px] text-stone">Relation: <span className="font-medium text-ink">{profile.emergencyContact?.relation || "N/A"}</span></p>
-                
-                {profile.emergencyContact?.phone && (
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-bg-mist p-3">
-                    <span className="font-mono text-[14px] font-medium text-ink">
-                      {profile.emergencyContact.phone}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyPhone(profile.emergencyContact?.phone || "")}
-                        className="flex items-center gap-1 rounded-lg border border-hairline px-2.5 py-1 text-[11px] font-medium text-stone hover:bg-surface-card active:scale-95 transition-all"
-                      >
-                        {copied ? (
-                          <span className="text-emerald-500 font-semibold">Copied!</span>
-                        ) : (
-                          <>
-                            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                            </svg>
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowCallModal(true)}
-                        className="flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 active:scale-95 transition-all"
-                      >
-                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                        <span>Call SOS</span>
-                      </button>
+                  {contact.phone && (
+                    <div className="mt-4 rounded-2xl border border-hairline bg-black/20 p-3.5">
+                      <p className="font-mono text-[15px] font-medium text-ink">{contact.phone}</p>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPhone(contact.phone || "")}
+                          className="vs-btn-ghost !px-3.5 !py-2 !text-xs active:scale-95"
+                        >
+                          {copied ? <Check className="h-3.5 w-3.5 text-teal-deep" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copied ? "Copied" : "Copy"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowCallModal(true)}
+                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-clay-alert px-4 py-2 text-xs font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b81] transition-transform hover:-translate-y-0.5 active:scale-95"
+                        >
+                          <PhoneCall className="h-3.5 w-3.5" strokeWidth={2.3} />
+                          Call SOS
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-
-              </div>
-            </div>
-
-            {/* MEDICATIONS CARDS */}
-            <div className="rounded-2xl border border-hairline bg-surface-card p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  {/* Pill SVG */}
-                  <svg className="h-4 w-4 text-teal-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a6.5 6.5 0 00-9.192-9.192l-5.612 5.612a6.5 6.5 0 009.192 9.192l5.612-5.612z" />
-                  </svg>
-                  <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
-                    Active Medications
-                  </h2>
+                  )}
                 </div>
-                <span className="rounded-full bg-bg-mist px-2.5 py-0.5 font-mono text-[11px] text-stone">
-                  {(validMedications || []).length} Prescribed
-                </span>
-              </div>
+              ) : (
+                <EmptyNote>No emergency contact set.</EmptyNote>
+              )}
+            </SectionCard>
 
-              {(!validMedications || validMedications.length === 0) ? (
-                <div className="rounded-xl border border-dashed border-hairline py-8 text-center">
-                  <p className="text-[13px] text-stone">No active medications on record.</p>
-                </div>
+            {/* MEDICATIONS */}
+            <SectionCard
+              title="Active medications"
+              icon={Pill}
+              count={validMedications.length}
+              countLabel="prescribed"
+            >
+              {validMedications.length === 0 ? (
+                <EmptyNote>No active medications on record.</EmptyNote>
               ) : (
                 <div className="flex flex-col gap-3">
                   {validMedications.map((m, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-hairline bg-bg-mist/50 p-3.5 transition-all hover:border-teal-deep/30"
+                      className="flex items-center gap-3 rounded-2xl border border-hairline bg-white/[0.02] p-3.5 transition-all hover:border-teal-deep/40"
                     >
-                      <div>
-                        <p className="text-[14px] font-semibold text-ink">{m.name}</p>
-                        <p className="text-[12px] text-stone">Dosage: {m.dosage || "As directed"}</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-deep/20 to-pulse-cyan/10 text-teal-deep">
+                        <Pill className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14px] font-semibold text-ink">{m.name}</p>
+                        <p className="truncate text-[12px] text-stone">{m.dosage || "As directed"}</p>
                       </div>
-                      <span className="rounded-full bg-teal-deep/10 px-2.5 py-1 font-mono text-[11px] font-medium text-teal-deep">
-                        Active
+                      <span className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-teal-deep">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-deep" /> Active
                       </span>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-
+            </SectionCard>
           </div>
-
         </div>
       </div>
 
-      {/* CONFIRM EMERGENCY CALL MODAL */}
+      {/* CONFIRM EMERGENCY CALL */}
       {showCallModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-2xl border border-hairline bg-surface-card p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-amber-500 mb-3">
-              <svg className="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <h3 className="text-lg font-semibold text-ink">Confirm Emergency Call</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="vs-card w-full max-w-sm !border-clay-alert/40 !bg-surface-card p-6 shadow-[0_0_80px_-20px_#ff6b81]">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-clay-alert/15 text-clay-alert">
+                <TriangleAlert className="h-5 w-5" strokeWidth={2} />
+              </span>
+              <h3 className="font-display text-lg font-semibold text-ink">Confirm emergency call</h3>
             </div>
-            <p className="text-[13px] leading-relaxed text-stone mb-6">
-              Are you sure you want to call emergency contact <span className="font-semibold text-ink">{profile.emergencyContact?.name || "SOS"}</span> ({profile.emergencyContact?.relation || "Contact"}) at <span className="font-mono font-medium text-ink">{profile.emergencyContact?.phone || ""}</span>?
+            <p className="mb-6 text-[13px] leading-relaxed text-stone">
+              Call <span className="font-semibold text-ink">{contact?.name || "your emergency contact"}</span> (
+              {contact?.relation || "Contact"}) at{" "}
+              <span className="font-mono font-medium text-ink">{contact?.phone || ""}</span>?
             </p>
             <div className="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowCallModal(false)}
-                className="rounded-full border border-hairline px-4 py-2 text-[13px] font-medium text-stone hover:bg-bg-mist active:scale-95 transition-all"
-              >
+              <button type="button" onClick={() => setShowCallModal(false)} className="vs-btn-ghost active:scale-95">
                 Cancel
               </button>
               <a
-                href={`tel:${profile.emergencyContact?.phone || ""}`}
+                href={`tel:${contact?.phone || ""}`}
                 onClick={() => setShowCallModal(false)}
-                className="flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-[13px] font-medium text-white shadow-md hover:bg-amber-600 active:scale-95 transition-all"
+                className="inline-flex items-center gap-2 rounded-full bg-clay-alert px-5 py-2.5 text-[13px] font-bold text-on-accent shadow-[0_8px_24px_-8px_#ff6b81] transition-transform hover:-translate-y-0.5 active:scale-95"
               >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                Confirm & Call
+                <PhoneCall className="h-4 w-4" strokeWidth={2.3} />
+                Confirm &amp; call
               </a>
             </div>
           </div>
@@ -515,4 +432,3 @@ export default function Profile() {
     </div>
   );
 }
-

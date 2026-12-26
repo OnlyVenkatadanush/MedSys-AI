@@ -34,27 +34,6 @@ export const CommandPalette: React.FC = () => {
 
   const items: CommandItem[] = [
     {
-      id: "p1",
-      label: "John Doe (Patient ID: pat_01)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_01"),
-    },
-    {
-      id: "p2",
-      label: "Emma Watson (Patient ID: pat_02)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_02"),
-    },
-    {
-      id: "p3",
-      label: "Robert Chen (Patient ID: pat_03)",
-      category: "Patients",
-      icon: User,
-      action: () => navigate("/doctor/patient/pat_03"),
-    },
-    {
       id: "n2",
       label: "My Patients Directory",
       category: "Navigation",
@@ -82,8 +61,8 @@ export const CommandPalette: React.FC = () => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-ink/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-hairline bg-surface-card shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/70 backdrop-blur-xs p-4">
+      <div className="w-full max-w-xl vs-card shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
         <div className="flex items-center gap-3 border-b border-hairline px-4 py-3 bg-bg-mist">
           <Search className="h-5 w-5 text-stone" />
           <input

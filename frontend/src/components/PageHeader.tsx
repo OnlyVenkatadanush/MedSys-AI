@@ -9,19 +9,18 @@ interface PageHeaderProps {
 
 export function PageHeader({ eyebrow, title, meta, action }: PageHeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-4 px-5 pt-8 sm:px-8 lg:pt-10">
-      <div>
+    <header className="flex flex-wrap items-end justify-between gap-5 px-5 pt-8 sm:px-8 lg:pt-12">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+          <p className="mb-3 inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-amber">
+            <span className="h-px w-8 bg-gradient-to-r from-teal-deep via-pulse-cyan to-amber" />
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display text-[32px] leading-tight tracking-tight text-ink sm:text-[38px]">
+        <h1 className="font-display text-[36px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-[52px] 2xl:text-[64px]">
           {title}
         </h1>
-        {meta && (
-          <p className="mt-2 font-mono text-[13px] text-stone">{meta}</p>
-        )}
+        {meta && <p className="mt-3 max-w-[90ch] text-[14px] leading-relaxed text-stone">{meta}</p>}
       </div>
       {action}
     </header>

@@ -50,7 +50,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-ink py-2.5 text-xs font-mono font-bold text-bg-mist hover:opacity-90 transition-opacity"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-xs font-mono font-bold text-on-accent hover:opacity-90 transition-opacity"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>Reload Page & Try Again</span>

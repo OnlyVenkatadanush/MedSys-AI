@@ -267,7 +267,7 @@ export interface DoctorAvailabilityData {
   slots: TimeSlot[];
 }
 
-export async function fetchDoctorAvailability(doctorId = "doc_01", date = "2026-09-05"): Promise<DoctorAvailabilityData> {
+export async function fetchDoctorAvailability(doctorId: string, date: string): Promise<DoctorAvailabilityData> {
   return apiFetch<DoctorAvailabilityData>(`/api/appointments/availability?doctor_id=${doctorId}&date=${date}`);
 }
 
@@ -321,7 +321,7 @@ export async function requestAppointment(payload: {
   });
 }
 
-export async function fetchLabReports(patientId = "pat_01"): Promise<LabReportRecord[]> {
+export async function fetchLabReports(patientId = ""): Promise<LabReportRecord[]> {
   return apiFetch<LabReportRecord[]>(`/api/documents/lab-reports?patient_id=${patientId}`);
 }
 
@@ -341,4 +341,97 @@ export async function downloadDoctorConsultationPdf(sessionId: string, filename?
 export async function downloadPatientConsultationPdf(sessionId: string, filename?: string): Promise<void> {
   const name = filename || `Prescription_${sessionId}.pdf`;
   return downloadPdfBlob(`/api/patient/consultations/${sessionId}/pdf`, name);
+}
+
+// ---- Shared patient<->doctor records (care_records) ----
+export type CareRecordType =
+  | "prescription" | "doctor_note" | "diet_advice" | "follow_up" | "medication_log"
+  | "self_reported_med" | "condition" | "allergy" | "symptom" | "vital";
+
+export interface CareRecord {
+  id: string;
+  patient_id: string;
+  doctor_id: string | null;
+  type: CareRecordType;
+  payload: Record<string, unknown>;
+  created_by_role: "doctor" | "patient" | "admin";
+  status: "active" | "stopped" | "resolved";
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export async function fetchCareRecords(patientId: string, type?: CareRecordType, status?: string) {
+  const qs = new URLSearchParams();
+  if (type) qs.set("type", type);
+  if (status) qs.set("status", status);
+  const q = qs.toString();
+  return apiFetch<CareRecord[]>(`/api/shared/patients/${patientId}/records${q ? `?${q}` : ""}`);
+}
+
+export async function addCareRecord(patientId: string, type: CareRecordType, payload: Record<string, unknown>) {
+  return apiFetch<CareRecord>(`/api/shared/patients/${patientId}/records`, {
+    method: "POST",
+    body: JSON.stringify({ type, payload }),
+  });
+}
+
+export async function updateCareRecord(
+  recordId: string,
+  patch: { payload?: Record<string, unknown>; status?: "active" | "stopped" | "resolved" },
+) {
+  return apiFetch<CareRecord>(`/api/shared/records/${recordId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
+// ---- Patient: my doctors (care team) ----
+export interface MyDoctor {
+  id: string;
+  name: string;
+  title: string;
+  specialization: string;
+  hospital_name: string;
+  experience_years?: number | null;
+  email: string;
+  phone: string;
+  bio: string;
+  consultation_hours: string;
+  specializations: string[];
+  linked_since?: string | null;
+  active_prescriptions?: number;
+  shared_records?: number;
+  last_update?: string | null;
+  next_appointment?: string | null;
+  appointments?: AppointmentRecord[];
+}
+
+export async function fetchMyDoctors() {
+  return apiFetch<MyDoctor[]>("/api/patient/doctors");
+}
+
+export async function fetchMyDoctor(doctorId: string) {
+  return apiFetch<MyDoctor>(`/api/patient/doctors/${doctorId}`);
+}
+
+export interface DirectoryDoctor {
+  id: string;
+  name: string;
+  specialization: string;
+  hospital_name: string;
+  experience_years?: number | null;
+  linked: boolean;
+}
+
+export async function fetchDoctorDirectory(q = "") {
+  return apiFetch<DirectoryDoctor[]>(`/api/patient/doctors/directory/all?q=${encodeURIComponent(q)}`);
+}
+
+export async function linkDoctor(doctorId: string) {
+  return apiFetch<{ status: string }>(`/api/patient/doctors/${doctorId}/link`, { method: "POST" });
+}
+
+export async function unlinkDoctor(doctorId: string) {
+  return apiFetch<{ status: string }>(`/api/patient/doctors/${doctorId}/link`, { method: "DELETE" });
 }

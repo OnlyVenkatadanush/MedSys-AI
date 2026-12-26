@@ -17,7 +17,7 @@ export const LabReports: React.FC = () => {
   const loadReports = async () => {
     try {
       setLoading(true);
-      const data = await fetchLabReports("pat_01");
+      const data = await fetchLabReports();
       setReports(data);
     } catch (err) {
       console.error("Failed to load lab reports", err);
@@ -31,7 +31,7 @@ export const LabReports: React.FC = () => {
     if (!file) return;
     try {
       setUploading(true);
-      await uploadLabReport(titleInput, "pat_01", file);
+      await uploadLabReport(titleInput, "", file);
       setFile(null);
       setTitleInput("");
       loadReports();
@@ -52,7 +52,7 @@ export const LabReports: React.FC = () => {
 
       <div className="px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Upload Card */}
-        <div className="rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+        <div className="vs-card p-6 space-y-4">
           <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
             Upload Report
           </h2>
@@ -83,15 +83,15 @@ export const LabReports: React.FC = () => {
             <button
               type="submit"
               disabled={uploading || !file}
-              className="w-full rounded-full bg-ink py-2.5 text-sm font-medium text-bg-mist hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="w-full rounded-full bg-gradient-to-r from-teal-deep to-pulse-cyan py-2.5 text-sm font-medium text-on-accent hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {uploading ? "Extracting & Uploading..." : "⚡ Upload & Run OCR Extractor"}
+              {uploading ? "Extracting & Uploading..." : "Upload & Run OCR Extractor"}
             </button>
           </form>
         </div>
 
         {/* Lab Reports Feed */}
-        <div className="lg:col-span-2 rounded-2xl border border-hairline bg-surface-card p-6 space-y-4">
+        <div className="lg:col-span-2 vs-card p-6 space-y-4">
           <h2 className="font-display text-lg tracking-tight text-ink border-b border-hairline pb-3">
             Stored Lab Reports & Metrics
           </h2>

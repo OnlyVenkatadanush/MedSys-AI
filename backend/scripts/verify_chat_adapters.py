@@ -11,7 +11,6 @@ from app.models import ChatMessageIn, ChatSessionIn
 from app.services.clerk_auth import AuthenticatedUser
 from app.services.domain_adapter import (
     parse_explicit_adapter_tag,
-    classify_implicit_adapter,
     resolve_adapter,
     get_adapter_display_name,
     build_specialty_prompt_preamble,
@@ -28,12 +27,10 @@ def test_domain_adapter_tag_parsing():
     print("--- 1. Testing Explicit @adapter Tag Parsing ---")
     test_cases = [
         ("@radiology What does this nodule indicate?", "radiology", "What does this nodule indicate?"),
-        ("@pathology Biopsy specimen cellular analysis", "pathology", "Biopsy specimen cellular analysis"),
         ("@dermatology Rash with scaling on left arm", "dermatology", "Rash with scaling on left arm"),
         ("@ophthalmology OCT scan shows macular edema", "ophthalmology", "OCT scan shows macular edema"),
-        ("@chest_xray Bilateral opacity in lower lung fields", "chest_xray", "Bilateral opacity in lower lung fields"),
-        ("@cardiology Elevated troponin levels and chest pressure", "cardiology", "Elevated troponin levels and chest pressure"),
-        ("@clinical_reasoning Differential for acute epigastric pain", "clinical_reasoning", "Differential for acute epigastric pain"),
+        ("@pathology Biopsy specimen", None, "@pathology Biopsy specimen"),
+        ("@cardiology Chest pressure", None, "@cardiology Chest pressure"),
         ("Normal query without tag about general fatigue", None, "Normal query without tag about general fatigue"),
     ]
 
@@ -46,27 +43,20 @@ def test_domain_adapter_tag_parsing():
 
 
 def test_implicit_intent_classification():
-    print("--- 2. Testing Implicit Clinical Intent Classification ---")
+    print("--- 2. Testing default adapter (no tag => base model) ---")
     test_cases = [
-        ("Doctor recommended a CT scan and MRI for my shoulder pain", "radiology"),
-        ("I have a red itchy skin lesion with eczema on my hand", "dermatology"),
-        ("i have a red patch on my hand", "dermatology"),
-        ("The pathology report from the biopsy tissue showed atypia", "pathology"),
-        ("Experiencing sudden blurred vision and eye pain", "ophthalmology"),
-        ("my eyes are burning idk why and they are glassy too", "ophthalmology"),
-        ("Chest x-ray indicates possible pneumothorax and effusion", "chest_xray"),
-        ("having severe cough and shortness of breath", "chest_xray"),
-        ("ECG shows sinus tachycardia and arrhythmia", "cardiology"),
-        ("my heart is racing and I feel sudden chest pressure", "cardiology"),
-        ("Need a differential diagnosis for intermittent fever", "clinical_reasoning"),
-        ("Hello what time should I take my vitamins?", "general"),
+        ("I have a red itchy skin lesion with eczema on my hand", None, "general"),
+        ("Experiencing sudden blurred vision and eye pain", None, "general"),
+        ("Hello what time should I take my vitamins?", "General Medicine", "general"),
+        ("Check this please", "Radiology", "radiology"),
+        ("@dermatology check this", "Radiology", "dermatology"),
     ]
 
-    for msg, expected_domain in test_cases:
-        domain = classify_implicit_adapter(msg)
-        assert domain == expected_domain, f"Expected domain {expected_domain}, got {domain} for '{msg}'"
+    for msg, specialty, expected in test_cases:
+        domain, _, _ = asyncio.run(resolve_adapter(msg, explicit_specialty=specialty))
+        assert domain == expected, f"Expected {expected}, got {domain} for '{msg}'"
 
-    print("PASS: Implicit intent classification accurately resolves specialties.")
+    print("PASS: Untagged messages use the base model; tag/dropdown select adapters.")
 
 
 def test_ehr_context_aggregation():

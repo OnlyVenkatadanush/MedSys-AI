@@ -7,16 +7,16 @@ interface EnvironmentCardProps {
 }
 
 function aqiTone(aqi: number): string {
-  if (aqi <= 50) return "#2F6E68";
-  if (aqi <= 100) return "#7C7568";
-  return "#B5502E";
+  if (aqi <= 50) return "#8b5cf6";
+  if (aqi <= 100) return "#ffc66b";
+  return "#ff6b81";
 }
 
 export function EnvironmentCard({ data, id }: EnvironmentCardProps) {
   return (
     <div
       id={id}
-      className="rounded-2xl border border-hairline bg-surface-card p-6 sm:p-7"
+      className="vs-card p-6 sm:p-7"
     >
       <div className="flex items-start justify-between">
         <div>
@@ -25,12 +25,12 @@ export function EnvironmentCard({ data, id }: EnvironmentCardProps) {
           </p>
           <p className="mt-1 text-[15px] text-ink/80">{data.locationName}</p>
         </div>
-        <CloudFog className="h-5 w-5 text-stone" strokeWidth={1.5} />
+        <CloudFog className="h-5 w-5 text-pulse-cyan" strokeWidth={1.5} />
       </div>
 
       <div className="mt-5 flex items-end gap-6">
         <div>
-          <div className="font-mono text-[40px] leading-none text-ink">
+          <div className="font-display text-[48px] font-semibold leading-none text-ink">
             {data.tempC}°
           </div>
           <p className="mt-1 text-[13px] text-stone">{data.condition}</p>
@@ -41,8 +41,8 @@ export function EnvironmentCard({ data, id }: EnvironmentCardProps) {
         </div>
         <div className="ml-auto pb-1 text-right">
           <div
-            className="font-mono text-[28px] leading-none"
-            style={{ color: aqiTone(data.aqi) }}
+            className="font-display text-[34px] font-semibold leading-none"
+            style={{ color: aqiTone(data.aqi), textShadow: `0 0 24px ${aqiTone(data.aqi)}66` }}
           >
             {data.aqi}
           </div>
@@ -54,7 +54,7 @@ export function EnvironmentCard({ data, id }: EnvironmentCardProps) {
         {data.pollutants.map((p) => (
           <div
             key={p.label}
-            className="rounded-lg border border-hairline bg-bg-mist px-2 py-2 text-center"
+            className="rounded-xl border border-hairline bg-white/[0.03] px-2 py-2.5 text-center"
           >
             <p className="font-mono text-[13px] text-ink">{p.value}</p>
             <p className="mt-0.5 text-[10px] uppercase tracking-wide text-stone">

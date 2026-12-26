@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { Paperclip, ArrowUp, Globe, Mic, Square, Loader2, Image as ImageIcon, X } from "lucide-react";
+import { Paperclip, ArrowUp, Globe, Mic, Square, Loader2, Image as ImageIcon, X, AtSign, Zap } from "lucide-react";
 import { transcribeAudio } from "@/services/chat";
 import { SourcePicker } from "./SourcePicker";
+import { detectAdapter, matchAdapters, stripAdapterTags } from "./adapters";
+import type { AdapterOption } from "./adapters";
 import type { ChatSource } from "@/types";
 
 interface ComposerProps {
@@ -12,16 +14,6 @@ interface ComposerProps {
   onToggleSource: (id: string) => void;
   disabled?: boolean;
 }
-
-const ADAPTER_TAGS = [
-  { tag: "@radiology", label: "Radiology", icon: "🩻" },
-  { tag: "@dermatology", label: "Dermatology", icon: "✨" },
-  { tag: "@pathology", label: "Pathology", icon: "🔬" },
-  { tag: "@ophthalmology", label: "Ophthalmology", icon: "👁️" },
-  { tag: "@chest_xray", label: "Chest X-Ray", icon: "🫁" },
-  { tag: "@cardiology", label: "Cardiology", icon: "❤️" },
-  { tag: "@clinical_reasoning", label: "Reasoning", icon: "🧠" },
-];
 
 export function Composer({
   onSend,
@@ -43,9 +35,36 @@ export function Composer({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
 
-  function insertAdapterTag(tag: string) {
-    const clean = value.replace(/@[a-zA-Z0-9_]+\s*/g, "").trim();
-    setValue(`${tag} ${clean}`.trim() + (clean ? "" : " "));
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [caret, setCaret] = useState(0);
+  const [menuIndex, setMenuIndex] = useState(0);
+  const [menuDismissed, setMenuDismissed] = useState(false);
+
+  // The "@word" being typed right before the caret, if any.
+  const mention = /(^|\s)@([a-zA-Z0-9_]*)$/.exec(value.slice(0, caret));
+  const menuItems: AdapterOption[] = mention && !menuDismissed ? matchAdapters(mention[2]) : [];
+  const menuOpen = menuItems.length > 0;
+  const selectedAdapter = detectAdapter(value);
+
+  function pickAdapter(adapter: AdapterOption) {
+    if (!mention) return;
+    const start = caret - mention[2].length - 1; // index of the "@"
+    const before = value.slice(0, start);
+    const after = value.slice(caret).replace(/^\S*/, ""); // drop the rest of a half-typed word
+    const next = `${before}@${adapter.tag} ${after.replace(/^\s+/, "")}`;
+    const nextCaret = before.length + adapter.tag.length + 2;
+    setValue(next);
+    setCaret(nextCaret);
+    setMenuIndex(0);
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
+    });
+  }
+
+  function clearAdapter() {
+    setValue(stripAdapterTags(value));
+    requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
   useEffect(() => {
@@ -124,9 +143,58 @@ export function Composer({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form onSubmit={handleSubmit} className="relative flex flex-col gap-2">
       {micError && <p className="text-[12px] text-clay-alert">{micError}</p>}
 
+      {/* Selected adapter banner */}
+      {selectedAdapter && (
+        <div className="flex items-center gap-2 self-start rounded-xl border border-teal-deep/40 bg-teal-deep/10 px-3 py-1.5 font-mono text-[12px] text-teal-deep">
+          <Zap className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+          <span className="font-semibold">{selectedAdapter.label} adapter selected</span>
+          <span className="hidden text-stone sm:inline">- this reply will come from @{selectedAdapter.tag}</span>
+          <button
+            type="button"
+            onClick={clearAdapter}
+            aria-label="Remove adapter"
+            className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-stone hover:bg-white/5 hover:text-ink"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
+      {/* @ autocomplete menu */}
+      {menuOpen && (
+        <div
+          role="listbox"
+          aria-label="Choose a domain adapter"
+          className="vs-card absolute bottom-full left-0 z-40 mb-2 w-full max-w-sm overflow-hidden p-1.5 shadow-xl backdrop-blur-md"
+        >
+          <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-1 font-mono text-[10px] uppercase tracking-wider text-stone">
+            <AtSign className="h-3 w-3" /> Domain adapters
+          </p>
+          {menuItems.map((a, i) => (
+            <button
+              key={a.key}
+              type="button"
+              role="option"
+              aria-selected={i === menuIndex}
+              onMouseDown={(e) => {
+                e.preventDefault(); // keep focus in the textarea
+                pickAdapter(a);
+              }}
+              onMouseEnter={() => setMenuIndex(i)}
+              className={[
+                "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors",
+                i === menuIndex ? "bg-teal-deep/15" : "hover:bg-white/5",
+              ].join(" ")}
+            >
+              <span className="font-mono text-[13px] font-semibold text-teal-deep">@{a.tag}</span>
+              <span className="min-w-0 flex-1 truncate text-[11.5px] text-stone">{a.description}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Image Preview Attachment Badge */}
       {attachedImage && (
@@ -140,7 +208,7 @@ export function Composer({
               setAttachedImageName(null);
               if (fileInputRef.current) fileInputRef.current.value = "";
             }}
-            className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200 hover:text-stone-900"
+            className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-stone hover:bg-white/5 hover:text-ink"
           >
             <X className="h-3 w-3" />
           </button>
@@ -148,7 +216,7 @@ export function Composer({
       )}
 
       {/* Floating Pill Input Bar */}
-      <div className="flex items-center gap-2.5 rounded-full border border-stone-300/90 bg-white/95 backdrop-blur-md px-4 py-2 shadow-md transition-colors focus-within:border-stone-800">
+      <div className="flex items-center gap-2 rounded-[28px] border border-hairline bg-surface-card/80 px-3 py-2 shadow-[0_24px_60px_-24px_rgb(0,0,0,0.9)] backdrop-blur-xl transition-all focus-within:border-teal-deep/60 focus-within:shadow-[0_0_0_4px_rgb(139_92_246/0.10),0_24px_60px_-24px_rgb(0,0,0,0.9)]">
         <input
           type="file"
           accept="image/*"
@@ -167,8 +235,8 @@ export function Composer({
             className={[
               "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
               selectedSourceIds.length > 0
-                ? "bg-[#191c24] text-white"
-                : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+                ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent"
+                : "text-stone hover:bg-white/5 hover:text-ink",
             ].join(" ")}
           >
             <Paperclip className="h-4 w-4" strokeWidth={2} />
@@ -189,10 +257,10 @@ export function Composer({
           aria-pressed={deepSearch}
           title="Deep search — search and read the web for this question"
           className={[
-            "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer",
+            "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all cursor-pointer",
             deepSearch
-              ? "bg-[#191c24] text-white border-stone-800"
-              : "bg-stone-100/90 text-stone-700 border-stone-300/80 hover:bg-stone-200/80",
+              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent border-transparent shadow-[0_6px_18px_-6px_rgb(139_92_246/0.7)]"
+              : "bg-white/[0.03] text-stone border-hairline hover:border-stone hover:text-ink",
           ].join(" ")}
         >
           <Globe className="h-3.5 w-3.5" strokeWidth={2} />
@@ -207,8 +275,8 @@ export function Composer({
           className={[
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
             attachedImage
-              ? "bg-[#191c24] text-white"
-              : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+              ? "bg-gradient-to-r from-teal-deep to-pulse-cyan text-on-accent"
+              : "text-stone hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >
           <ImageIcon className="h-4 w-4" strokeWidth={1.75} />
@@ -216,10 +284,39 @@ export function Composer({
 
         {/* Text Input */}
         <textarea
+          ref={textareaRef}
           rows={1}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setCaret(e.target.selectionStart ?? e.target.value.length);
+            setMenuIndex(0);
+            setMenuDismissed(false);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
           onKeyDown={(e) => {
+            if (menuOpen) {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setMenuIndex((i) => (i + 1) % menuItems.length);
+                return;
+              }
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setMenuIndex((i) => (i - 1 + menuItems.length) % menuItems.length);
+                return;
+              }
+              if (e.key === "Enter" || e.key === "Tab") {
+                e.preventDefault();
+                pickAdapter(menuItems[Math.min(menuIndex, menuItems.length - 1)]);
+                return;
+              }
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setMenuDismissed(true);
+                return;
+              }
+            }
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
               handleSubmit(e);
@@ -229,11 +326,11 @@ export function Composer({
             transcribing
               ? "Transcribing voice…"
               : attachedImage
-              ? "Ask a question about this image..."
-              : "Ask about your symptoms, vitals, or reports..."
+              ? "Ask about this image…"
+              : "Message MedSys… type @ to pick an adapter"
           }
           disabled={transcribing}
-          className="max-h-24 flex-1 resize-none bg-transparent py-1.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none disabled:opacity-60 font-sans"
+          className="max-h-28 flex-1 resize-none bg-transparent px-1 py-2 text-[14.5px] text-ink placeholder:text-stone/70 focus:outline-none disabled:opacity-60 font-sans"
         />
 
         {/* Voice Recording Button */}
@@ -246,8 +343,8 @@ export function Composer({
           className={[
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50",
             recording
-              ? "animate-pulse bg-red-600 text-white"
-              : "text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+              ? "animate-pulse bg-clay-alert text-on-accent shadow-[0_0_20px_-2px_#ff6b81]"
+              : "text-stone hover:bg-white/5 hover:text-ink",
           ].join(" ")}
         >
           {transcribing ? (
@@ -263,7 +360,7 @@ export function Composer({
         <button
           type="submit"
           disabled={(!value.trim() && !attachedImage) || disabled}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#191c24] text-white transition-opacity hover:bg-[#2c313d] disabled:opacity-30 shadow-xs"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-deep to-pulse-cyan text-on-accent shadow-[0_8px_24px_-6px_rgb(139_92_246/0.7)] transition-all hover:scale-105 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
           aria-label="Send message"
         >
           <ArrowUp className="h-4 w-4" strokeWidth={2.2} />

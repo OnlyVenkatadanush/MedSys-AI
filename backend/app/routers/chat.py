@@ -287,6 +287,8 @@ async def post_session_message(
             "createdAt": _now(),
             "isRedFlag": True,
             "adapter_used": adapter_label,
+            "adapter_explicit": is_explicit_adapter,
+            "adapter_live": False,
         }
         db.chat_messages.insert_one({**assistant_message})
         await _remember_message(session_id, "assistant", escalation_text, user_id)
@@ -424,9 +426,14 @@ async def post_session_message(
         conditions_str = ", ".join(conditions_list) or "None listed"
 
         meds = (user_profile and user_profile.get("medications")) or []
-        if not meds and pat_record:
-            presc_docs = list(db.prescriptions.find({"patient_id": pat_record.get("id", user_id), "status": "active"}, {"_id": 0}))
-            meds = [{"name": p.get("medication_name"), "dosage": p.get("dosage", "")} for p in presc_docs if p.get("medication_name")]
+        # Merge medicines the patient listed with those their doctors prescribed (shared record).
+        presc_docs = list(db.prescriptions.find({"patient_id": user_id, "status": "active"}, {"_id": 0}))
+        have = {str(m.get("name", "")).lower() for m in meds if isinstance(m, dict)}
+        meds = list(meds) + [
+            {"name": p.get("medication_name"), "dosage": p.get("dosage", "")}
+            for p in presc_docs
+            if p.get("medication_name") and p["medication_name"].lower() not in have
+        ]
 
         meds_str = (
             ", ".join(
@@ -535,6 +542,8 @@ async def post_session_message(
         "content": reply_text,
         "createdAt": _now(),
         "adapter_used": adapter_label,
+        "adapter_explicit": is_explicit_adapter,
+        "adapter_live": bool(remote_reply),
         **({"quickOptions": opts} if opts else {}),
     }
     db.chat_messages.insert_one({**assistant_message})
